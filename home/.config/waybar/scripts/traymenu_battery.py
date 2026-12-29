@@ -37,6 +37,35 @@ if [ -f /etc/tlp.conf ]; then
 fi
 """
 
+# The CPU's limit for short bursts. 30 W runs much cooler than Dell's 64 W for
+# almost no lost speed. The rule sets it again at each startup.
+BURST = 30
+POWERCAP = "/sys/class/powercap"
+ZONES = ("intel-rapl:0", "intel-rapl-mmio:0")
+BURST_RULE = "/etc/udev/rules.d/90-cpu-burst-limit.rules"
+
+# Runs as root: $1 microwatts, or "off" for the original limit, $2 powercap dir, $3 rule file.
+SET_BURST = """set -e
+old=$(sed -n 's/^# Original: \\([0-9][0-9]*\\)$/\\1/p' "$3" 2>/dev/null || true)
+[ -n "$old" ] || old=$(cat "$2/intel-rapl:0/constraint_1_power_limit_uw")
+if [ "$1" = off ]; then
+  new=$old
+  rm -f "$3"
+else
+  new=$1
+  {
+    echo "# Made by the battery tray: limits short CPU power bursts at each startup."
+    echo "# Original: $old"
+    echo "ACTION==\\"add\\", SUBSYSTEM==\\"powercap\\", KERNEL==\\"intel-rapl:0|intel-rapl-mmio:0\\", ATTR{constraint_1_power_limit_uw}=\\"$new\\""
+  } > "$3"
+  chmod 644 "$3"
+fi
+for z in "$2/intel-rapl:0" "$2/intel-rapl-mmio:0"; do
+  [ ! -e "$z/constraint_1_power_limit_uw" ] || echo "$new" > "$z/constraint_1_power_limit_uw"
+done
+udevadm control --reload || true
+"""
+
 
 def sysfs(path, default=""):
     try:
@@ -56,6 +85,19 @@ def number(path):
 def duration(seconds):
     h, m = divmod(round(seconds / 60), 60)
     return f"{h}h {m:02d}m" if h else f"{m}m"
+
+
+def read_burst():
+    """{"now", "full" (watts), "saved"}, or None if this CPU has no such limit."""
+    now = [number(f"{POWERCAP}/{z}/constraint_1_power_limit_uw") for z in ZONES
+           if sysfs(f"{POWERCAP}/{z}/constraint_1_name") == "short_term"]
+    now = [n for n in now if n]
+    if not now:
+        return None
+    rule = sysfs(BURST_RULE)
+    old = next((int(line.split(":")[1]) for line in rule.splitlines()
+                if line.startswith("# Original: ")), max(now))
+    return {"now": round(max(now) / 1e6), "full": round(old / 1e6), "saved": bool(rule)}
 
 
 class PowerProfiles:
@@ -116,7 +158,7 @@ class BatteryPanel(PowerProfiles, LivePanel):
 
     # --- state ------------------------------------------------------------
     def read(self):
-        d = {"ppd": self.props(*PPD), "bat": None, "light": 0}
+        d = {"ppd": self.props(*PPD), "bat": None, "light": 0, "burst": read_burst()}
         if self.light:
             top = number(self.light + "/max_brightness") or 1
             d["light"] = round(number(self.light + "/brightness") * 100 / top)
@@ -147,7 +189,7 @@ class BatteryPanel(PowerProfiles, LivePanel):
     def structure(self, d):
         b = d["bat"]
         return (d["ppd"].get("ActiveProfile"), d["ppd"].get("PerformanceDegraded"),
-                b and (b["start"], b["end"], b["mode"]))
+                b and (b["start"], b["end"], b["mode"]), d["burst"])
 
     def values(self, d):
         v = {"light": d["light"]}
@@ -200,6 +242,16 @@ class BatteryPanel(PowerProfiles, LivePanel):
         if ppd.get("PerformanceDegraded"):
             self.section("Performance reduced: " + ppd["PerformanceDegraded"])
 
+        burst = d["burst"]
+        if burst and burst["full"] > BURST:
+            self.section("CPU power bursts")
+            box = Gtk.Box(homogeneous=True)
+            for text, watts in (("Cooler", BURST), ("Full", burst["full"])):
+                style = ("chosen",) if watts == burst["now"] else ()
+                box.pack_start(button(f"{text} ({watts} W)", lambda w=watts: self.set_burst(w), *style),
+                               True, True, 0)
+            self.list.pack_start(box, False, False, 0)
+
         if self.light:
             self.section("Screen brightness")
             self.slider("light", "󰃟", 1, 100, self.set_light)
@@ -225,6 +277,25 @@ class BatteryPanel(PowerProfiles, LivePanel):
     def set_light(self, value):
         subprocess.run(["brightnessctl", "-q", "-d", os.path.basename(self.light),
                         "set", f"{value}%"], check=False)
+
+    def set_burst(self, watts):
+        burst = self.data["burst"]
+        if watts == burst["now"] and burst["saved"] == (watts == BURST):
+            return
+
+        def done(code, err):
+            now = read_burst()
+            if code == 126:
+                self.say("Cancelled, nothing changed")
+            elif code:
+                self.say(err or "Could not change the CPU limit", error=True)
+            elif now["now"] != watts:
+                self.say(f"The laptop kept {now['now']} W", error=True)
+            else:
+                self.say(f"CPU bursts now stop at {watts} W, also after a restart")
+            self.queue_refresh()
+
+        self.as_root(SET_BURST, (str(watts * 10**6) if watts == BURST else "off", POWERCAP, BURST_RULE), done)
 
     def edit(self, which, value):
         """Move one threshold, pushing the other to keep the gap the driver needs."""

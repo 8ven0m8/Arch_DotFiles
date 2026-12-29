@@ -1,46 +1,54 @@
 /* These are set by ~/.config/waybar/scripts/themes.py */
 @define-color background #242424;
-@define-color launcher-background #1E1E1E;
+@define-color second-background #383838;
+@define-color text #EEEEEE;
+@define-color borders #9A9A9A;
+@define-color focused #1793D1;
 @define-color frame #1793D1;
-@define-color launcher-text #EEEEEE;
-@define-color launcher-highlight #14455F;
+@define-color focused2 #FFFFFF;
 
+* {
+  font-family: "Iosevka Nerd Font";
+  font-size: 15px;
+  border-radius: 0;
+  outline: none;
+}
+
+/* The rows run from edge to edge, because wofi ignores space below the list when it works
+   out its height. */
+
+/* The same card as the bar's trays. Hyprland blurs what is behind it. */
 window {
-margin: 0px;
-border: 1px solid @frame;
-background-color: @background;
+  background-color: alpha(@background, 0.85);
+  border: 2px solid @frame;
 }
 
+/* A line to type on instead of a box */
 #input {
-margin: 5px;
-border: none;
-color: @launcher-text;
-background-color: @launcher-highlight;
+  margin: 6px 10px 8px 10px;
+  background: none;
+  border: none;
+  border-bottom: 1px solid @borders;
+  box-shadow: none;
+  color: @text;
+  caret-color: @focused;
+  padding: 6px 4px 8px 4px;
+  min-height: 0;
 }
+#input:focus { border-bottom-color: @focused; }
+#input image { color: @focused; margin-right: 8px; }
+#input placeholder { color: @borders; }
 
-#inner-box {
-margin: 5px;
-border: none;
-background-color: @launcher-background;
+#scroll { margin: 0 2px 2px 2px; }  /* the rows would cover the border */
+
+#entry {
+  background: none;
+  padding: 7px 14px;
 }
-
-#outer-box {
-margin: 5px;
-border: none;
-background-color: @launcher-background;
-}
-
-#scroll {
-margin: 0px;
-border: none;
-}
-
-#text {
-margin: 5px;
-border: none;
-color: @launcher-text;
-}
-
 #entry:selected {
-background-color: @launcher-highlight;
+  background-color: @second-background;
+  box-shadow: inset 4px 0 0 0 @focused;
 }
+#img { margin-right: 12px; }
+#text { color: @text; }
+#entry:selected #text { color: @focused2; font-weight: bold; }

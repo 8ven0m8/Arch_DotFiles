@@ -211,6 +211,14 @@ hl.layer_rule({
     match = { namespace = "^selection$" },
     no_anim = true,
 })
+-- The app launcher hangs under the bar, so it fades in instead of growing from its middle
+hl.layer_rule({
+    name = "launcher",
+    match = { namespace = "^wofi$" },
+    animation = "fade",
+    blur = true,
+    ignore_alpha = 0.3,
+})
 hl.layer_rule({
     name = "swaync-panel-fade",
     match = { namespace = "^swaync-control-center$" },
@@ -382,7 +390,7 @@ hl.bind(mainMod .. " + ALT + " .. "T", hl.dsp.exec_cmd("~/.config/waybar/scripts
 
 hl.bind(mainMod .. " + ALT + " .. "D", hl.dsp.exec_cmd("~/.config/waybar/scripts/traymenu.py display"))
 
-hl.bind("SUPER" .. " + " .. "B", hl.dsp.exec_cmd("cliphist list| wofi --dmenu| cliphist decode| wl-copy"))
+hl.bind("SUPER" .. " + " .. "B", hl.dsp.exec_cmd("cliphist list| wofi --dmenu --prompt Clipboard --width 620 --lines 9| cliphist decode| wl-copy"))
 
 -- Move focus with mainMod + arrow keys
 

@@ -1,8 +1,17 @@
 mode=drun
-allow_images=true
-image_size=40
+prompt=Search apps
 term=kitty
+
+# A slim list under the middle of the bar that shrinks while you type
+location=top
+yoffset=4
+width=420
+lines=7
+dynamic_lines=true
+hide_scroll=true
+
+allow_images=true
+image_size=26
 insensitive=true
-location=center
+matching=contains
 no_actions=true
-prompt=Search
