@@ -3,6 +3,8 @@ ddcutil               # brightness of external monitors (the display tray can in
 firefox               # follows the theme with: ./install.sh --firefox
 vscodium-bin          # AUR, follows the theme with: ./install.sh --vscodium
 brave-bin             # AUR, choose Appearance > Use GTK
+gnome-calendar        # add events that the clock tray shows
+gnome-control-center  # connect a Google calendar (Online Accounts)
 easyeffects           # started at login if it is there
 fprintd               # fingerprint unlock
 hyprpolkitagent       # instead of polkit-gnome

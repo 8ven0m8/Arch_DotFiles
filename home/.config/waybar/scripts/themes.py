@@ -17,6 +17,8 @@ import shutil
 import subprocess
 import sys
 
+import palette
+
 CONFIG = os.path.expanduser("~/.config/")
 THEMES = CONFIG + "waybar/themes"
 BAR = CONFIG + "waybar/style.css"
@@ -63,6 +65,27 @@ def current():
     now = colors(BAR)
     return next((n for n, c in themes()
                  if c and all(c.get(k, v) == v for k, v in now.items())), None)
+
+
+def find(name):
+    """The colours of a theme, or None. The one called camouflage is made fresh."""
+    if name == "camouflage":
+        import wallpaper
+        picture = wallpaper.current()
+        if picture:
+            palette.save(picture)
+    return dict(themes()).get(name)
+
+
+def follow(picture):
+    """Called for each new picture: keeps the camouflage theme in step with it.
+    Returns the problems, or None if another theme is on."""
+    if current() != "camouflage":
+        return None
+    try:
+        return apply(palette.save(picture))
+    except (OSError, ValueError, subprocess.SubprocessError) as e:
+        return [f"Theme: {e}"]
 
 
 def solid(value):
@@ -441,7 +464,7 @@ def apply(theme):
 
 
 if __name__ == "__main__":
-    chosen = dict(themes()).get(sys.argv[1]) if len(sys.argv) == 2 else None
+    chosen = find(sys.argv[1]) if len(sys.argv) == 2 else None
     if not chosen:
         sys.exit("usage: themes.py " + "|".join(n for n, _ in themes()))
     sys.exit("\n".join(apply(chosen)) or 0)

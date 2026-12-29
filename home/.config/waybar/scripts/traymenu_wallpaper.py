@@ -272,6 +272,7 @@ class WallpaperPanel(KeyPanel):
 
         def finished(error):
             self.busy = False
+            load_css()  # the camouflage theme changes with the picture
             self.say(error, error=bool(error))
             self.queue_refresh()
             return False
@@ -311,7 +312,8 @@ class WallpaperPanel(KeyPanel):
         s["selected"] = folder["path"]
         if not self.store(s):
             return
-        self.use_theme(folder["theme"])
+        if themes.current() != "camouflage":  # that one follows the picture instead
+            self.use_theme(folder["theme"])
         if os.path.dirname(wallpaper.current()) != folder["path"]:
             self.in_background(wallpaper.show_next)
         self.queue_refresh()
@@ -319,7 +321,7 @@ class WallpaperPanel(KeyPanel):
     def use_theme(self, name):
         if not name or name == themes.current():
             return
-        theme = dict(themes.themes()).get(name)
+        theme = themes.find(name)
         if not theme:
             self.say(f"The theme {name} no longer exists", error=True)
             return

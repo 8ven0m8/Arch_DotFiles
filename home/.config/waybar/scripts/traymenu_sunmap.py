@@ -11,6 +11,7 @@ import cairo
 from gi.repository import GLib, Gtk
 
 from traymenu import label
+from traymenu_weather import WeatherEvents
 
 CELL_W, CELL_H, FONT_SIZE = 4, 8, 8  # Iosevka is exactly half as wide as it is tall
 TOP = 250 / 3                        # latitude of the map's upper edge
@@ -182,10 +183,10 @@ class SunMap(Gtk.DrawingArea):
 
 
 class SunMapCard(Gtk.EventBox):
-    """The map with its frame, title and legend."""
+    """The map with its frame, title and legend, and the weather and events below it."""
 
-    def __init__(self, clock_text):
-        super().__init__(valign=Gtk.Align.START)
+    def __init__(self, clock_text, open_app):
+        super().__init__()
         self.clock_text = clock_text
         self.zone = None
         self.connect("button-press-event", lambda *_: True)  # a click here must not close it
@@ -200,11 +201,16 @@ class SunMapCard(Gtk.EventBox):
         card.pack_start(Gtk.Separator(), False, False, 0)
         self.map = SunMap()
         card.pack_start(self.map, False, False, 0)
+        self.below = WeatherEvents(clock_text, open_app)
+        card.pack_start(self.below, True, True, 0)  # the day cards take any spare height
         GLib.timeout_add_seconds(30, lambda: (self.refresh(), True)[1])
+        GLib.timeout_add_seconds(600, self.below.load_weather)
 
     def set_places(self, home, places, zone):
         """home and places are (name, latitude, longitude); home may be None."""
         self.home, self.zone = home, zone
+        if home:
+            self.below.set_place(*home)
         self.map.places = ([(*home, True)] if home else []) + [
             (*p, False) for p in places if not home or p[1:] != home[1:]]
         self.refresh()

@@ -2,6 +2,8 @@
 
 Keyboard: Up/Down move through the themes, Enter applies one and closes the panel.
 """
+import subprocess
+
 from gi.repository import Gdk, GLib, Gtk
 
 import themes
@@ -18,7 +20,7 @@ class ThemePanel(LivePanel):
 
     def __init__(self):
         super().__init__()
-        self.rows = []  # (button, theme)
+        self.rows = []  # (button, name)
         self.current_row = 0
         self._refresh()
 
@@ -43,15 +45,19 @@ class ThemePanel(LivePanel):
             sample.set_size_request(120, 34)
             sample.connect("draw", self.draw_sample, theme)
             box.pack_start(sample, False, False, 0)
-            box.pack_start(label(name.replace("-", " ").capitalize(), expand=True), True, True, 0)
+            names = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, valign=Gtk.Align.CENTER)
+            names.pack_start(label(name.replace("-", " ").capitalize(), expand=True), False, False, 0)
+            if name == "camouflage":
+                names.pack_start(label("(Adaptive Theme)", "note"), False, False, 0)
+            box.pack_start(names, True, True, 0)
             if name == d["current"]:
                 self.current_row = len(self.rows)
                 box.pack_end(label("\U000f012c"), False, False, 0)
                 b.get_style_context().add_class("active")
             b.add(box)
-            b.connect("clicked", lambda _b, t=theme: self.apply(t))
+            b.connect("clicked", lambda _b, n=name: self.apply(n))
             self.list.pack_start(b, False, False, 2)
-            self.rows.append((b, theme))
+            self.rows.append((b, name))
         keys = key_hints(("Super+Alt+T", "open"), ("↑↓", "move"), ("Enter", "apply"), ("Esc", "close"))
         self.list.pack_start(keys, False, False, 0)
         GLib.idle_add(self.select, self.current_row)  # once the rows are on screen
@@ -98,8 +104,11 @@ class ThemePanel(LivePanel):
             cr.rectangle(14 + i * step, h / 2 - 6, step - 6, 12)
             cr.fill()
 
-    def apply(self, theme):
-        problems = themes.apply(theme)
+    def apply(self, name):
+        try:
+            problems = themes.apply(themes.find(name))
+        except (OSError, ValueError, subprocess.SubprocessError) as e:
+            problems = [str(e)]
         load_css()
         self.say("\n".join(problems), error=bool(problems))
         self.queue_refresh()

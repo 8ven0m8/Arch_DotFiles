@@ -37,6 +37,7 @@
             "custom/split",
             "custom/vpn",
             "custom/webcam",
+            "custom/capture",
             "custom/closebracket",
             "custom/openbracket",
             "custom/wallpaper",
@@ -48,6 +49,15 @@
         "tooltip": false,
          "on-click": "~/.config/waybar/scripts/traymenu.py theme",
          "on-click-right": "wofi --show drun"
+    },
+    "custom/capture": {
+        "exec": "~/.config/waybar/scripts/capture.py icon",
+        "return-type": "json",
+        "on-click": "~/.config/waybar/scripts/traymenu.py capture",
+        "on-click-right": "~/.config/waybar/scripts/capture.py toggle",
+        "interval": 10,
+        "signal": 12,
+        "tooltip": false
     },
     "custom/webcam": {
         "exec": "~/.config/waybar/scripts/webcam.py icon",

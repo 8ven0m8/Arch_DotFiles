@@ -1,0 +1,15 @@
+/* Made by scripts/palette.py from the picture on screen. */
+@define-color background rgba(36, 36, 36, 0.8);
+@define-color second-background rgba(56, 56, 56, 0.9);
+@define-color text #EEEEEE;
+@define-color borders #9A9A9A;
+@define-color focused #1793D1;
+@define-color frame #1793D1;
+@define-color focused2 #FFFFFF;
+@define-color color1 #57E389;
+@define-color color2 #57E389;
+@define-color color3 #57E389;
+@define-color urgent #F66151;
+@define-color launcher-text #EEEEEE;
+@define-color launcher-highlight #14455F;
+@define-color launcher-background #1E1E1E;

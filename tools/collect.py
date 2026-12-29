@@ -99,12 +99,17 @@ def arch_colors():
     """Recolour the copy, with the copy's own themes.py. The live desktop isn't touched."""
     os.environ["HOME"] = TARGET  # themes.py finds all its files from here
     sys.dont_write_bytecode = True
+    sys.path.insert(0, TARGET + "/.config/waybar/scripts")  # for the modules it uses
     spec = importlib.util.spec_from_file_location("themes", TARGET + "/.config/waybar/scripts/themes.py")
     t = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(t)
     assert t.CONFIG.startswith(TARGET)
     t.LOGIN_INSTALLED = os.devnull  # not the real login screen
     theme = dict(t.themes())["arch"]
+    # This one is remade from each wallpaper, so a copy of Arch stands in for it.
+    with open(t.THEMES + "/camouflage.css", "w", encoding="utf-8") as f:
+        f.write("/* Made by scripts/palette.py from the picture on screen. */\n"
+                + "".join(f"@define-color {k} {v};\n" for k, v in theme.items() if k != "apps"))
     flat = {k: t.solid(v) for k, v in theme.items()}
     t.recolor_css(t.BAR, theme)
     for name in ("swaync", "wlogout", "wofi"):

@@ -147,7 +147,8 @@ def show(path, settings=None):
         left.remove(os.path.basename(path))
         write_json(STATE, state)
     subprocess.run(["pkill", "-RTMIN+10", "-x", "waybar"], check=False)  # the name in the bar
-    return ""
+    import themes
+    return "\n".join(themes.follow(path) or [])
 
 
 def following(folder):

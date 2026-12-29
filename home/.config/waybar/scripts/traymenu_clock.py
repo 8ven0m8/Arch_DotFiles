@@ -6,7 +6,7 @@ import subprocess
 from datetime import date, datetime, timezone
 from zoneinfo import ZoneInfo
 
-from gi.repository import Gio, GLib, Gtk
+from gi.repository import Gdk, Gio, GLib, Gtk
 
 import clock_format
 from traymenu import SLIDE_MS, LivePanel, button, label
@@ -127,8 +127,8 @@ class ClockPanel(LivePanel):
 
     # --- the daylight map, left of the panel --------------------------------
     def add_map(self):
-        self.sunmap = SunMapCard(clock_text)
-        self.map_revealer = Gtk.Revealer(valign=Gtk.Align.START)
+        self.sunmap = SunMapCard(clock_text, self.open_app)
+        self.map_revealer = Gtk.Revealer()  # as tall as the panel beside it
         self.map_revealer.set_transition_type(Gtk.RevealerTransitionType.SLIDE_LEFT)
         self.map_revealer.set_transition_duration(MAP_SLIDE_MS)
         self.map_revealer.add(self.sunmap)
@@ -141,6 +141,10 @@ class ClockPanel(LivePanel):
         self.add(both)
         self.connect("map", lambda *_: self.sunmap.map.prepare(self.get_window()))
         self.revealer.connect("notify::child-revealed", self.show_map)
+
+    def open_app(self, command):
+        self.settings_cmd = command
+        self.open_settings()
 
     def show_map(self, *_):
         """Like the music card: wait until the panel is down, then come out from its side."""
@@ -449,4 +453,13 @@ class ClockPanel(LivePanel):
         if event.keyval == 0xFF1B and self.view != "days":
             self.open_view(self.view)
             return True
+        days = self.sunmap.below.days
+        moves = {Gdk.KEY_Left: -1, Gdk.KEY_Right: 1, Gdk.KEY_Page_Up: -7, Gdk.KEY_Page_Down: 7}
+        if not isinstance(self.get_focus(), Gtk.Entry):
+            if event.keyval in moves:
+                days.move(moves[event.keyval])
+                return True
+            if event.keyval == Gdk.KEY_Home:
+                days.today()
+                return True
         return super().on_key(w, event)

@@ -1,6 +1,6 @@
 # Arch dotfiles
 
-A Hyprland desktop for Arch Linux with nine colour themes. One click recolours the bar, its trays, notifications, launcher, power menu, lock screen, login screen, GTK apps, Firefox, Brave and VSCodium together.
+A Hyprland desktop for Arch Linux with nine colour themes, and a tenth that takes its colours from the wallpaper. One click recolours the bar, its trays, notifications, launcher, power menu, lock screen, login screen, GTK apps, Firefox, Brave and VSCodium together.
 
 ![Kanagawa theme](screenshots/theme-kanagawa.jpg)
 
@@ -24,6 +24,18 @@ A Hyprland desktop for Arch Linux with nine colour themes. One click recolours t
   </tr>
 </table>
 
+### Camouflage, the adaptive theme
+
+It makes its colours from the picture on screen, again for every new wallpaper.
+
+<table>
+  <tr>
+    <td align="center" width="33%"><img src="screenshots/camouflage-1.jpg" alt="Camouflage theme with northern lights"></td>
+    <td align="center" width="33%"><img src="screenshots/camouflage-2.jpg" alt="Camouflage theme with violet trees"></td>
+    <td align="center" width="33%"><img src="screenshots/camouflage-3.jpg" alt="Camouflage theme with an autumn lake"></td>
+  </tr>
+</table>
+
 ## Trays and screens
 
 Everything in the bar opens a tray that slides out from under it.
@@ -31,15 +43,19 @@ Everything in the bar opens a tray that slides out from under it.
 <table>
   <tr>
     <td align="center" width="50%"><img src="screenshots/tray-wallpaper.jpg" alt="Wallpapers"><br><b>Wallpapers</b><br><sub>folders on the left, pictures and animations on the right</sub></td>
-    <td align="center" width="50%"><img src="screenshots/tray-clock.jpg" alt="Clock"><br><b>Clock</b><br><sub>world clocks, calendar and a live daylight map</sub></td>
+    <td align="center" width="50%"><img src="screenshots/tray-clock.jpg" alt="Clock"><br><b>Clock</b><br><sub>world clocks, a live daylight map, weather, and your calendar as a strip of day cards</sub></td>
   </tr>
   <tr>
     <td align="center" width="50%"><img src="screenshots/tray-display.jpg" alt="Displays"><br><b>Displays</b><br><sub>layout, resolution, scale, HDR and night light</sub></td>
-    <td align="center" width="50%"><img src="screenshots/tray-notifications.jpg" alt="Notifications"><br><b>Notifications</b><br><sub>with do not disturb, volume and brightness</sub></td>
+    <td align="center" width="50%"><img src="screenshots/tray-notifications.jpg" alt="Notifications"><br><b>Notifications</b><br><sub>with reminders ten minutes before calendar events</sub></td>
   </tr>
   <tr>
     <td align="center" width="50%"><img src="screenshots/tray-theme.jpg" alt="Themes"><br><b>Themes</b><br><sub>one click recolours everything</sub></td>
     <td align="center" width="50%"><img src="screenshots/tray-awake.jpg" alt="Keep awake"><br><b>Keep awake</b><br><sub>when the screen locks, turns off or sleeps</sub></td>
+  </tr>
+  <tr>
+    <td align="center" width="50%"><img src="screenshots/cheatsheet.jpg" alt="Cheat sheet"><br><b>Cheat sheet</b><br><sub>every shortcut and your own notes, with search</sub></td>
+    <td align="center" width="50%"><img src="screenshots/tray-capture.jpg" alt="Capture"><br><b>Capture</b><br><sub>screenshots and screen recording</sub></td>
   </tr>
   <tr>
     <td align="center" width="50%"><img src="screenshots/launcher.jpg" alt="App launcher"><br><b>App launcher</b><br><sub>wofi</sub></td>
@@ -48,6 +64,9 @@ Everything in the bar opens a tray that slides out from under it.
   <tr>
     <td align="center" width="50%"><img src="screenshots/lock.jpg" alt="Lock screen"><br><b>Lock screen</b><br><sub>hyprlock with an animated ASCII logo</sub></td>
     <td align="center" width="50%"><img src="screenshots/login.jpg" alt="Login screen"><br><b>Login screen</b><br><sub>a matching SDDM theme</sub></td>
+  </tr>
+  <tr>
+    <td align="center" width="50%"><img src="screenshots/osd.jpg" alt="Volume and brightness"><br><b>Volume and brightness</b><br><sub>a small popup for the media keys</sub></td>
   </tr>
 </table>
 
@@ -99,6 +118,7 @@ You can also run one part at a time:
 
 - **Wi-Fi:** the tray works through NetworkManager. If nothing else manages your network, run `sudo systemctl enable --now NetworkManager`.
 - **Login screen:** if another login manager is on, turn it off first, for example `sudo systemctl disable gdm`, then `sudo systemctl enable sddm`. Until the login screen is installed, the theme tray reminds you about it on each change.
+- **Google Calendar:** install `gnome-control-center`, then click the clock and choose *Connect Google Calendar*. Calendars from GNOME Calendar show up too.
 - **Brave:** choose *Settings > Appearance > Use GTK*.
 - **VSCodium:** choose the colour theme called **Desktop**.
 - **Screens:** every monitor starts with its best mode. Click the middle of the bar to change the layout or scale.
@@ -123,12 +143,15 @@ Copy the files from `~/.config-backup-<date>` back to your home folder. For the 
 | `SUPER+SHIFT+F` | Fullscreen |
 | `SUPER+B` | Clipboard history |
 | `SUPER+S` | Screenshot of an area |
+| `SUPER+/` | Cheat sheet with every shortcut and your own notes |
 | `SUPER+M` | Power menu |
 | `SUPER+SHIFT+L` | Lock |
 | `SUPER+W` | Next wallpaper |
 | `SUPER+ALT+W` | Wallpaper tray |
 | `SUPER+ALT+T` | Theme tray |
 | `SUPER+ALT+D` | Display tray |
+| `SUPER+ALT+S` | Capture tray |
+| `SUPER+ALT+R` | Record the screen, or stop |
 | `SUPER+1` to `0` | Go to a workspace (with `SHIFT`: move the window there) |
 
 The wallpaper, theme and display trays work with the arrow keys, `Enter` and `Esc`.
@@ -138,6 +161,8 @@ The wallpaper, theme and display trays work with the arrow keys, `Enter` and `Es
 ## Make it yours
 
 - **A new theme:** copy a file in `~/.config/waybar/themes`, rename it and change its colours. It shows up in the theme tray.
+- **Colours from the wallpaper:** choose the theme called *Camouflage*. It changes with every picture.
+- **Cheat sheet notes:** write them in `~/Desktop/commands.txt`, under headings that start with `##`. In `hyprland.lua`, give a shortcut a `description` to name it there.
 - **Your wallpapers:** use *Add a folder* in the wallpaper tray. *Link theme* makes a folder bring its theme along.
 - **Shortcuts and autostart:** `~/.config/hypr/hyprland.lua`.
 
@@ -162,4 +187,5 @@ The wallpaper, theme and display trays work with the arrow keys, `Enter` and `Es
 
 - The wallpapers belong to their artists and aren't stored here. `wallpapers.json` links to each source: [Wallhaven](https://wallhaven.cc) and [walls-catppuccin-mocha](https://github.com/orangci/walls-catppuccin-mocha).
 - Colour schemes: [Catppuccin](https://github.com/catppuccin/catppuccin), and [kanagawa.nvim](https://github.com/rebelot/kanagawa.nvim) for the Kanagawa theme. The VSCodium theme is based on Catppuccin's (MIT, see its `LICENSE.txt`).
+- The weather comes from [Open-Meteo](https://open-meteo.com), for the city of your time zone.
 - The daylight map uses [Natural Earth](https://www.naturalearthdata.com) data.

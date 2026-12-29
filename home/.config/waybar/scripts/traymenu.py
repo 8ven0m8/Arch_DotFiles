@@ -1,5 +1,5 @@
 #!/usr/bin/python3
-"""Waybar dropdown panels.  Usage: traymenu.py wifi|bluetooth|audio|battery|clock|system|theme|webcam|awake|wallpaper|notifications
+"""Waybar dropdown panels.  Usage: traymenu.py wifi|bluetooth|audio|battery|clock|system|theme|webcam|awake|wallpaper|display|keys|capture|notifications
 
 Running it again with the same argument closes the panel. Esc or a click
 outside also closes it. Only one panel is open at a time, and that includes
@@ -71,6 +71,7 @@ button.shown label { color: @focused; font-weight: bold; }
 .today { background-color: @focused; color: @background; font-weight: bold; }
 .dim { color: @borders; font-size: 13px; }
 .key { color: @focused2; font-size: 13px; }
+label.note, button:hover label.note, button.active label.note { color: #F2EEE3; font-size: 11px; }
 .section { color: @borders; font-size: 13px; padding: 6px 4px 2px 4px; }
 .error { color: @urgent; font-size: 13px; }
 separator { background-color: @borders; min-height: 1px; margin: 8px 0; }
@@ -114,6 +115,15 @@ scale slider {
   background: none; background-color: @text; border: none; border-radius: 0;
   box-shadow: none; min-width: 10px; min-height: 16px; margin: -5px 0;
 }
+.daycard { background-color: alpha(@second-background, 0.55); border: 1px solid alpha(@borders, 0.35); padding: 6px; }
+.daycard .weekname { color: @borders; font-size: 13px; }
+.daycard .number { font-weight: bold; }
+.daycard .event { font-size: 13px; }
+.daycard .when { color: @focused2; font-size: 12px; }
+.daycard.past { background-color: transparent; }
+.daycard.past label { color: alpha(@borders, 0.8); }
+.daycard.now { background-color: @second-background; border: 2px solid @focused; padding: 5px; }
+.daycard.now .weekname, .daycard.now .number { color: @focused; font-weight: bold; }
 .song { font-weight: bold; color: @focused2; font-size: 16px; }
 button.source { padding: 0; }
 button.source label, button.source:disabled label { color: @borders; font-size: 12px; }
@@ -1151,7 +1161,7 @@ def main():
     sys.modules["traymenu"] = sys.modules["__main__"]  # share this module with the panels
     sys.dont_write_bytecode = True
     modes = ("wifi", "bluetooth", "audio", "battery", "clock", "system", "theme", "webcam",
-             "awake", "wallpaper", "display", "notifications")
+             "awake", "wallpaper", "display", "keys", "capture", "notifications")
     if len(sys.argv) != 2 or sys.argv[1] not in modes:
         sys.exit("usage: traymenu.py " + "|".join(modes))
     mode = sys.argv[1]
@@ -1185,6 +1195,10 @@ def main():
         from traymenu_wallpaper import WallpaperPanel as cls
     elif mode == "display":
         from traymenu_display import DisplayPanel as cls
+    elif mode == "capture":
+        from traymenu_capture import CapturePanel as cls
+    elif mode == "keys":
+        from traymenu_keys import KeysPanel as cls
     else:
         cls = {"wifi": WifiPanel, "bluetooth": BluetoothPanel}[mode]
     panel = cls()

@@ -4,6 +4,8 @@ hyprlock
 hypridle
 hyprsunset
 hyprshot
+swappy
+wf-recorder
 xdg-desktop-portal-hyprland
 xdg-desktop-portal-gtk
 polkit-gnome
@@ -49,6 +51,7 @@ fastfetch
 cliphist
 wl-clipboard
 imagemagick
+evolution-data-server
 librsvg
 
 # Look
