@@ -1,0 +1,18 @@
+[Unit]
+Description=Webcam relay (camera to virtual webcam)
+# Tied to the desktop, not to default.target: that one is reached at boot, before login.
+PartOf=graphical-session.target
+After=graphical-session.target
+StartLimitIntervalSec=60
+StartLimitBurst=5
+
+[Service]
+ExecStart=/usr/bin/python3 %h/.config/waybar/scripts/webcam.py run
+ExecStopPost=-/usr/bin/pkill -RTMIN+8 -x waybar
+Environment=LIBCAMERA_LOG_LEVELS=*:ERROR
+Restart=on-failure
+RestartSec=3
+TimeoutStopSec=5
+
+[Install]
+WantedBy=graphical-session.target

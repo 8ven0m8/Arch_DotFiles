@@ -1,0 +1,11 @@
+[SddmGreeterTheme]
+Name=Arch ASCII
+Description=Animated ASCII Arch logo, matching the Waybar and hyprlock theme
+Author=pranjal
+Type=sddm-theme
+Version=1.0
+MainScript=Main.qml
+ConfigFile=theme.conf
+Theme-Id=arch-ascii
+Theme-API=2.0
+QtVersion=6

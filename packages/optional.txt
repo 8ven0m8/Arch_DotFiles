@@ -1,0 +1,16 @@
+# Not installed by install.sh. Take what you need.
+ddcutil               # brightness of external monitors (the display tray can install it too)
+firefox               # follows the theme with: ./install.sh --firefox
+vscodium-bin          # AUR, follows the theme with: ./install.sh --vscodium
+brave-bin             # AUR, choose Appearance > Use GTK
+easyeffects           # started at login if it is there
+fprintd               # fingerprint unlock
+hyprpolkitagent       # instead of polkit-gnome
+
+# Webcam tray, only for laptops whose camera needs libcamera (Intel IPU6)
+v4l2loopback-dkms
+v4l-utils
+libcamera-tools
+gst-plugin-libcamera
+gst-plugins-good
+ffmpeg

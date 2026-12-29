@@ -1,0 +1,164 @@
+# Arch dotfiles
+
+A Hyprland desktop for Arch Linux with nine colour themes. One click recolours the bar, its trays, notifications, launcher, power menu, lock screen, login screen, GTK apps, Firefox, Brave and VSCodium together.
+
+![Kanagawa theme](screenshots/theme-kanagawa.jpg)
+
+## Themes
+
+<table>
+  <tr>
+    <td align="center" width="33%"><img src="screenshots/theme-arch.jpg" alt="Arch theme"><br><b>Arch</b><br><sub>Arch blue on neutral grey, apps keep their stock look</sub></td>
+    <td align="center" width="33%"><img src="screenshots/theme-catppuccin.jpg" alt="Catppuccin theme"><br><b>Catppuccin</b><br><sub>soft mauve and peach</sub></td>
+    <td align="center" width="33%"><img src="screenshots/theme-cyberpunk.jpg" alt="Cyberpunk theme"><br><b>Cyberpunk</b><br><sub>acid yellow, cyan and magenta on near-black</sub></td>
+  </tr>
+  <tr>
+    <td align="center" width="33%"><img src="screenshots/theme-evergreen.jpg" alt="Evergreen theme"><br><b>Evergreen</b><br><sub>mint and moss</sub></td>
+    <td align="center" width="33%"><img src="screenshots/theme-kanagawa.jpg" alt="Kanagawa theme"><br><b>Kanagawa</b><br><sub>orange and wave blue on ink</sub></td>
+    <td align="center" width="33%"><img src="screenshots/theme-monochrome.jpg" alt="Monochrome theme"><br><b>Monochrome</b><br><sub>white on charcoal</sub></td>
+  </tr>
+  <tr>
+    <td align="center" width="33%"><img src="screenshots/theme-ocean.jpg" alt="Ocean theme"><br><b>Ocean</b><br><sub>sky blue on slate</sub></td>
+    <td align="center" width="33%"><img src="screenshots/theme-sakura.jpg" alt="Sakura theme"><br><b>Sakura</b><br><sub>cherry pink on plum</sub></td>
+    <td align="center" width="33%"><img src="screenshots/theme-vintage.jpg" alt="Vintage theme"><br><b>Vintage</b><br><sub>warm copper and tan</sub></td>
+  </tr>
+</table>
+
+## Trays and screens
+
+Everything in the bar opens a tray that slides out from under it.
+
+<table>
+  <tr>
+    <td align="center" width="50%"><img src="screenshots/tray-wallpaper.jpg" alt="Wallpapers"><br><b>Wallpapers</b><br><sub>folders on the left, pictures and animations on the right</sub></td>
+    <td align="center" width="50%"><img src="screenshots/tray-clock.jpg" alt="Clock"><br><b>Clock</b><br><sub>world clocks, calendar and a live daylight map</sub></td>
+  </tr>
+  <tr>
+    <td align="center" width="50%"><img src="screenshots/tray-display.jpg" alt="Displays"><br><b>Displays</b><br><sub>layout, resolution, scale, HDR and night light</sub></td>
+    <td align="center" width="50%"><img src="screenshots/tray-notifications.jpg" alt="Notifications"><br><b>Notifications</b><br><sub>with do not disturb, volume and brightness</sub></td>
+  </tr>
+  <tr>
+    <td align="center" width="50%"><img src="screenshots/tray-theme.jpg" alt="Themes"><br><b>Themes</b><br><sub>one click recolours everything</sub></td>
+    <td align="center" width="50%"><img src="screenshots/tray-awake.jpg" alt="Keep awake"><br><b>Keep awake</b><br><sub>when the screen locks, turns off or sleeps</sub></td>
+  </tr>
+  <tr>
+    <td align="center" width="50%"><img src="screenshots/launcher.jpg" alt="App launcher"><br><b>App launcher</b><br><sub>wofi</sub></td>
+    <td align="center" width="50%"><img src="screenshots/power.jpg" alt="Power menu"><br><b>Power menu</b><br><sub>wlogout</sub></td>
+  </tr>
+  <tr>
+    <td align="center" width="50%"><img src="screenshots/lock.jpg" alt="Lock screen"><br><b>Lock screen</b><br><sub>hyprlock with an animated ASCII logo</sub></td>
+    <td align="center" width="50%"><img src="screenshots/login.jpg" alt="Login screen"><br><b>Login screen</b><br><sub>a matching SDDM theme</sub></td>
+  </tr>
+</table>
+
+There are also trays for Wi-Fi, Bluetooth, sound, battery, CPU and memory, and the webcam.
+
+## Requirements
+
+- **Arch Linux**, up to date, with a normal user that can use `sudo`
+- **Hyprland 0.57 or newer**: the config is written in Lua, which old versions can't read
+- About **3 GB** of free space for the packages on a bare system, and 900 MB more for all the wallpapers
+
+The installer gets the packages for you. The lists are in [`packages/`](packages):
+
+| List | What it is |
+|---|---|
+| [`pacman.txt`](packages/pacman.txt) | Everything needed from the official repos |
+| [`aur.txt`](packages/aur.txt) | `wlogout` and `catppuccin-gtk-theme-mocha`, which the GTK theme is built from |
+| [`optional.txt`](packages/optional.txt) | Browsers, VSCodium, monitor brightness, fingerprint and webcam support |
+
+## Install
+
+```bash
+git clone https://github.com/8ven0m8/Arch_DotFiles.git
+cd Arch_DotFiles
+./install.sh
+```
+
+Run it as your normal user, not with `sudo`. It will:
+
+1. install the packages (with `yay` or `paru` if you have one, otherwise with `makepkg`)
+2. copy the config into your home folder, after saving the files it replaces in `~/.config-backup-<date>`
+3. turn on Bluetooth and power profiles
+4. ask whether you also want the login screen, Firefox, VSCodium and the wallpapers
+
+Then log out, choose **Hyprland** on the login screen, and press `SUPER+W` for a wallpaper.
+
+You can also run one part at a time:
+
+```bash
+./install.sh --packages     # only the packages
+./install.sh --config       # only the config
+./install.sh --login        # the SDDM login screen
+./install.sh --firefox      # start Firefox once first
+./install.sh --vscodium
+./wallpapers.py Ocean       # only one wallpaper folder
+```
+
+### After installing
+
+- **Wi-Fi:** the tray works through NetworkManager. If nothing else manages your network, run `sudo systemctl enable --now NetworkManager`.
+- **Login screen:** if another login manager is on, turn it off first, for example `sudo systemctl disable gdm`, then `sudo systemctl enable sddm`. Until the login screen is installed, the theme tray reminds you about it on each change.
+- **Brave:** choose *Settings > Appearance > Use GTK*.
+- **VSCodium:** choose the colour theme called **Desktop**.
+- **Screens:** every monitor starts with its best mode. Click the middle of the bar to change the layout or scale.
+
+### By hand
+
+Copy what you want from [`home/`](home), which mirrors a home folder. In `~/.config/waybar/wallpaper.json`, replace `__HOME__` with your home folder. Then run `~/.config/waybar/scripts/themes.py arch` once: it draws the lock screen logo and builds the GTK theme.
+
+### Going back
+
+Copy the files from `~/.config-backup-<date>` back to your home folder. For the login screen, run `sudo ~/.config/sddm-theme/install.sh --undo`.
+
+## Shortcuts
+
+| Keys | What they do |
+|---|---|
+| `SUPER+Q` | Terminal |
+| `SUPER+E` | Files |
+| `SUPER+R` | App launcher |
+| `SUPER+C` | Close the window |
+| `SUPER+F` | Float or tile the window |
+| `SUPER+SHIFT+F` | Fullscreen |
+| `SUPER+B` | Clipboard history |
+| `SUPER+S` | Screenshot of an area |
+| `SUPER+M` | Power menu |
+| `SUPER+SHIFT+L` | Lock |
+| `SUPER+W` | Next wallpaper |
+| `SUPER+ALT+W` | Wallpaper tray |
+| `SUPER+ALT+T` | Theme tray |
+| `SUPER+ALT+D` | Display tray |
+| `SUPER+1` to `0` | Go to a workspace (with `SHIFT`: move the window there) |
+
+The wallpaper, theme and display trays work with the arrow keys, `Enter` and `Esc`.
+
+**Right-click on the bar:** the clock switches between 12 and 24 hours, the bell toggles do not disturb, Bluetooth and the webcam turn on or off, the sound icon mutes, the wallpaper name shows the next picture, and the Arch logo opens the launcher.
+
+## Make it yours
+
+- **A new theme:** copy a file in `~/.config/waybar/themes`, rename it and change its colours. It shows up in the theme tray.
+- **Your wallpapers:** use *Add a folder* in the wallpaper tray. *Link theme* makes a folder bring its theme along.
+- **Shortcuts and autostart:** `~/.config/hypr/hyprland.lua`.
+
+## Good to know
+
+- It was made on a Dell XPS 13 Plus (9320). The webcam tray is for laptops whose camera needs libcamera, and the charge limit in the battery tray needs a driver that supports it. The rest isn't tied to that laptop.
+- Firefox's new tab page shows the wallpaper that was up when Firefox started.
+- A big Firefox update can rename the colours that `firefox-theme/userChrome.css` uses.
+
+## Repo layout
+
+| Path | What it is |
+|---|---|
+| `home/` | The config, laid out like a home folder |
+| `install.sh` | The installer |
+| `wallpapers.py`, `wallpapers.json` | Downloads the wallpapers from their sources |
+| `packages/` | Package lists |
+| `tools/collect.py` | Copies my live config into `home/`, without the private parts |
+
+## Credits
+
+- The wallpapers belong to their artists and aren't stored here. `wallpapers.json` links to each source: [Wallhaven](https://wallhaven.cc) and [walls-catppuccin-mocha](https://github.com/orangci/walls-catppuccin-mocha).
+- Colour schemes: [Catppuccin](https://github.com/catppuccin/catppuccin), and [kanagawa.nvim](https://github.com/rebelot/kanagawa.nvim) for the Kanagawa theme. The VSCodium theme is based on Catppuccin's (MIT, see its `LICENSE.txt`).
+- The daylight map uses [Natural Earth](https://www.naturalearthdata.com) data.

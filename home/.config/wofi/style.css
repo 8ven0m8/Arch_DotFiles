@@ -1,0 +1,46 @@
+/* These are set by ~/.config/waybar/scripts/themes.py */
+@define-color background #1F1F28;
+@define-color launcher-background #16161D;
+@define-color frame #FFA066;
+@define-color launcher-text #DCD7BA;
+@define-color launcher-highlight #2D4F67;
+
+window {
+margin: 0px;
+border: 1px solid @frame;
+background-color: @background;
+}
+
+#input {
+margin: 5px;
+border: none;
+color: @launcher-text;
+background-color: @launcher-highlight;
+}
+
+#inner-box {
+margin: 5px;
+border: none;
+background-color: @launcher-background;
+}
+
+#outer-box {
+margin: 5px;
+border: none;
+background-color: @launcher-background;
+}
+
+#scroll {
+margin: 0px;
+border: none;
+}
+
+#text {
+margin: 5px;
+border: none;
+color: @launcher-text;
+}
+
+#entry:selected {
+background-color: @launcher-highlight;
+}

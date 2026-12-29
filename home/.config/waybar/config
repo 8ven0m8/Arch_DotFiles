@@ -1,0 +1,326 @@
+[{
+    "height": 40,
+    "spacing": 5, 
+
+    "modules-left": [
+        "group/Utilities",
+        "group/workspaces"
+    ],
+    "modules-center": [
+        "group/windows"
+    ],
+    "modules-right": [
+        "group/cpuram",
+        "group/system"
+    ],
+
+
+    "custom/openbracket": {
+        "format": "[",
+        "tooltip": false
+    },
+    "custom/closebracket": {
+        "format": "]",
+        "tooltip": false
+    },    
+    "custom/split": {
+      "format": "|",
+      "tooltip": false
+    },
+
+    "group/Utilities":{
+        "orientation": "horizontal",
+        "modules":[
+            "custom/openbracket",
+            "custom/arch",
+            "custom/eye",
+            "custom/split",
+            "custom/vpn",
+            "custom/webcam",
+            "custom/closebracket",
+            "custom/openbracket",
+            "custom/wallpaper",
+            "custom/closebracket"
+        ]
+    },
+    "custom/arch": {
+         "format": "󰣇",
+        "tooltip": false,
+         "on-click": "~/.config/waybar/scripts/traymenu.py theme",
+         "on-click-right": "wofi --show drun"
+    },
+    "custom/webcam": {
+        "exec": "~/.config/waybar/scripts/webcam.py icon",
+        "on-click": "~/.config/waybar/scripts/traymenu.py webcam",
+        "on-click-right": "~/.config/waybar/scripts/webcam.py toggle",
+        "interval": 5,
+        "signal": 8,
+        "tooltip": false
+    },
+
+    "custom/vpn": {
+        "exec": "~/.config/waybar/scripts/vpn.sh",
+        "interval": 2
+    },
+
+    "custom/wallpaper": {
+        "exec": "~/.config/waybar/scripts/wallname.sh",
+        "on-click": "~/.config/waybar/scripts/traymenu.py wallpaper",
+        "on-click-right": "~/.config/waybar/scripts/wallpaper.py next",
+        "interval": 5,
+        "signal": 10,
+        "tooltip": false
+    },
+
+
+
+    "group/workspaces":{
+        "orientation": "horizontal",
+        "modules":[
+            "custom/openbracket",
+            "hyprland/workspaces",
+            "custom/closebracket"
+        ]
+    },
+    "hyprland/workspaces": {
+        "tooltip": false,
+        "all-outputs": true,
+        "warp-on-scroll": false,
+        "enable-bar-scroll": true,
+        "disable-scroll-wraparound": true,
+        "active-only": false,
+        "format": "{icon}",
+        "format-icons": {
+            "1": "1",
+            "2": "2",
+            "3": "3",
+            "4": "4",
+            "5": "5",
+            "6": "6",
+            "7": "7",
+            "8": "8",
+            "9": "",
+
+            "default": "•"
+        }
+    },
+
+    "niri/workspaces": {
+        "format": "{icon}",
+        "format-icons": {
+            "1": "1",
+            "2": "2",
+            "3": "3",
+            "4": "4",
+            "5": "5",
+            "6": "6",
+            "default": "•"
+        }
+    },
+
+    "group/windows": {
+        "orientation":"horizontal",
+        "modules":[
+            "custom/openbracket#display",
+            "hyprland/window",
+            "custom/closebracket#display"
+        ]
+    },
+    "custom/openbracket#display": {
+        "format": "[",
+        "tooltip": false,
+        "on-click": "~/.config/waybar/scripts/traymenu.py display"
+    },
+    "custom/closebracket#display": {
+        "format": "]",
+        "tooltip": false,
+        "on-click": "~/.config/waybar/scripts/traymenu.py display"
+    },
+    "hyprland/window": {
+        "format": "{title}", 
+        "tooltip": false,
+        "on-click": "~/.config/waybar/scripts/traymenu.py display",
+        "max-length": 20,
+        "min-length": 0,
+        "all-outputs": true
+    },
+    "niri/window": {
+        "format": "{title}", 
+        "max-length": 20,
+        "min-length": 0,
+        "all-outputs": true
+    },
+
+
+    "group/cpuram": {
+        "orientation": "horizontal",
+        "modules": [
+            "custom/openbracket",
+            "cpu",
+            "custom/split",
+            "memory",
+            "custom/closebracket",
+            "custom/openbracket",
+            "wireplumber",
+            "custom/closebracket"
+        ]
+    },
+    "cpu": {
+        "format": "  {usage}%",
+        "tooltip": false,
+        "interval": 2,
+        "on-click": "~/.config/waybar/scripts/traymenu.py system"
+    },
+    "memory":{
+        "format": "  {}%",
+        "tooltip": false,
+        "interval": 2,
+        "on-click": "~/.config/waybar/scripts/traymenu.py system"
+    },
+
+    "group/brightvol": {
+        "orientation": "horizontal",
+        "modules": [
+            "custom/openbracket",
+            "backlight",
+            "custom/split",
+            "wireplumber",
+            "custom/closebracket"
+        ]
+    },
+    "wireplumber": {
+        "tooltip": false,
+        "scroll-step": 5,
+        "format": "{icon} {volume}%",
+        "format-bluetooth": "{icon} {volume}% 󰂯",
+        "format-bluetooth-muted": "󰝟 {icon} 󰂯",
+        "format-muted": "󰝟",
+        "format-icons": {
+            "headphone": "󰋋",
+            "hands-free": "󰋎",
+            "headset": "󰋎",
+            "phone": "󰏲",
+            "portable": "󰏲",
+            "car": "󰄋",
+            "default": ["󰕿", "󰖀", "󰕾"]
+        },
+        "on-click": "~/.config/waybar/scripts/traymenu.py audio",
+        "on-click-right": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"
+    },
+    "backlight": {
+        "format": "{icon}:{percent}%",
+        "format-icons": ["", "", "🌙"],
+        "on-click": "~/.config/waybar/scripts/brightness_slider.sh"  
+    },
+
+    "group/system": {
+        "orientation": "horizontal",
+        "modules": [
+            "custom/openbracket",
+            "clock",
+            "custom/split",
+            "network",
+            "custom/bluetooth",
+            "battery",
+            "custom/swaync",
+            "custom/closebracket"
+        ]
+    },
+    "clock": {
+        "tooltip": false,
+        "format": "{:%I:%M}",
+        "format-alt": "{:%H:%M}",
+        "format-alt-click": "click-right",
+        "on-click-right": "~/.config/waybar/scripts/clock_format.py",
+        "tooltip-format": "<big>{:%Y %B}</big>\n<tt><small>{calendar}</small></tt>",
+        "on-click": "~/.config/waybar/scripts/traymenu.py clock"
+    },
+    "custom/clipboard": {
+        "format": "",
+        "tooltip": false,
+        "on-click": "~/.config/waybar/scripts/clipboard_menu.sh"
+    },
+    "battery": {
+        "states": {
+            "warning": 30,
+            "critical": 15
+        },
+        "format": "{icon} {capacity}%",
+        "format-full": "{icon} {capacity}%",
+        "format-charging": " {capacity}%",
+        "format-plugged": "  {capacity}%",
+        "format-icons": ["", "", "", "", ""],
+        "on-click": "~/.config/waybar/scripts/traymenu.py battery",
+        "on-click-right": "wlogout"
+    },
+    "custom/eye": {
+        "exec": "~/.config/waybar/scripts/awake.py icon",
+        "on-click": "~/.config/waybar/scripts/traymenu.py awake",
+        "on-click-right": "~/.config/waybar/scripts/awake.py toggle",
+        "interval": "once",
+        "signal": 9,
+        "tooltip": false
+    },
+    "custom/swaync": {
+      "format": "{icon}",
+      "format-icons": {
+          "default": "",
+          "dnd-none": "",
+          "dnd-notification": "",
+          "dnd-inhibited-none": "",
+          "dnd-inhibited-notification": ""
+      },
+      "return-type": "json",
+      "exec": "swaync-client -swb",
+      "on-click": "~/.config/waybar/scripts/traymenu.py notifications",
+      "on-click-right": "swaync-client --toggle-dnd --skip-wait"
+    },
+
+
+
+
+
+
+    "network": {
+        "tooltip": false,
+        "format-wifi": "{icon}",
+        "format-ethernet": "󰈀 LAN",
+        "format-disconnected": "󰖪",
+        "tooltip-format-wifi": "{essid} ({signalStrength}%)\n{ipaddr}",
+        "on-click": "~/.config/waybar/scripts/traymenu.py wifi",
+        "format-icons": [ "󰤯", "󰤟", "󰤢", "󰤥", "󰤨" ]
+    },
+    "custom/bluetooth": {
+        "tooltip": false,
+        "format": "{}",
+        "exec": "~/.config/waybar/scripts/bluetooth_status.sh",
+        "interval": 5,
+        "signal": 11,
+        "on-click": "~/.config/waybar/scripts/traymenu.py bluetooth",
+        "on-click-right": "~/.config/waybar/scripts/bluetooth_status.sh toggle"
+    },
+    "group/clock": {
+        "orientation": "horizontal",
+        "modules": [
+            "custom/openbracket",
+            "clock",
+            "custom/closebracket"
+        ]
+    },
+    "custom/cava": {
+        "exec": "~/.config/waybar/scripts/cava_wrapper.sh",
+        "format": "♪ {}",
+        "restart-interval": 1,
+        "max-length": 50,
+        "on-click": "pkill cava"
+    },
+    "tray": {
+        "icon-size": 14,
+        "spacing": 10
+    },
+    "custom/notifications": {
+    "format": "",
+    "tooltip": false,
+    "on-click": "~/.config/waybar/scripts/notification_center.sh"
+    }
+}]

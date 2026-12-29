@@ -1,0 +1,15 @@
+@define-color background rgba(30, 30, 46, 0.8);
+@define-color second-background rgba(49, 50, 68, 0.9);
+@define-color text #CDD6F4;
+@define-color borders #9399B2;
+@define-color focused #CBA6F7;
+@define-color frame #CBA6F7;
+@define-color focused2 #FAB387;
+@define-color color1 #A6E3A1;
+@define-color color2 #A6E3A1;
+@define-color color3 #A6E3A1;
+@define-color urgent #F38BA8;
+/* App launcher */
+@define-color launcher-text #CDD6F4;
+@define-color launcher-highlight #4A3F66;
+@define-color launcher-background #181825;

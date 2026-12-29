@@ -1,0 +1,243 @@
+/* colors defined at top for easy configuring */
+@define-color background rgba(31, 31, 40, 0.8);
+@define-color second-background rgba(54, 54, 70, 0.9);
+@define-color text #DCD7BA;
+@define-color borders #938F88;
+@define-color focused #FFA066;
+@define-color frame #FFA066; /* borders of the bar and its panels */
+@define-color focused2 #7E9CD8;
+@define-color color1 #98BB6C;
+@define-color color2 #98BB6C;
+@define-color color3 #98BB6C;
+@define-color urgent #FF5D62;
+
+
+/* font declared */
+* {
+  font-family: "Iosevka Nerd Font";
+  font-size: 15px;
+}
+
+#custom-openbracket,
+#custom-closebracket {
+  margin: 0 5px;
+}
+
+/* idk what all this does */
+window#waybar {
+  background-color: transparent;
+  border-bottom: 0;
+  color: @text;
+  transition: background-color 0.5s;
+}
+
+window#waybar.hidden {
+  opacity: 0.2;
+}
+
+window#waybar.empty #window {
+  background-color: transparent;
+}
+
+
+/* configuring the modules */
+.modules-left {
+  margin: 3px 0 3px 10px;
+  padding: 0 0 0 7px;
+  background-color: @background;
+  border: 2px solid @frame;
+}
+
+.modules-center {
+  margin: 3px 0 3px 0;
+  padding: 0;
+  background-color: @background;
+  border: 2px solid @frame;
+}
+
+.modules-right {
+  margin: 3px 10px 3px 0;
+  padding: 0 10px 0 10px;
+  background-color: @background;
+  border: 2px solid @frame;
+}
+
+
+/* whats this?? */
+button {
+  border: none;
+}
+
+
+/* left island */
+
+/* menu pannel */
+#custom-arch,
+#custom-powerprofile,
+#custom-themeswitcher {
+  padding-right: 10px;
+  padding-left: 5px;
+  font-size: 15px;
+  border-radius: 8px;
+}
+
+#custom-arch:hover {
+  color: @color1;
+}
+
+#custom-powerprofile:hover {
+  color: @color1
+}
+
+#custom-themeswitcher:hover {
+  color: @color1;
+}
+
+/* workspace pannel */
+#workspaces button {
+  min-width: 0;
+  padding: 0 8px 0 8px;
+  background-color: transparent;
+  color: @text;
+  border-radius: 0;
+}
+
+#workspaces button:hover {
+  background-color: @second-background;
+}
+
+#workspaces button.active {
+  color: @focused2;
+  background-color: @second-background;
+}
+
+#workspaces button.urgent {
+  background-color: @urgent;
+}
+
+/* no idea what this does */
+.modules-left>widget:first-child>#workspaces {
+  margin-left: 0;
+}
+
+.modules-right>widget:last-child>#workspaces {
+  margin-right: 0;
+}
+
+/* media player */
+#mpris {
+  margin: 0 0 0 5px;
+  padding: 0 9px;
+  background-color: @background;
+  color: @text;
+}
+
+#mpris.playing {
+  background-color: @color3;
+  border-radius: 2px;
+  color: @background;
+}
+
+
+/* center module: it opens the display tray, so its edges are part of the buttons */
+#custom-openbracket.display {
+  margin: 0;
+  padding: 0 5px 0 15px;
+}
+
+#custom-closebracket.display {
+  margin: 0;
+  padding: 0 15px 0 5px;
+}
+
+#window {
+  padding: 0 5px;
+}
+
+/* Right Island */
+
+/* module general styles */
+#clock,
+#battery,
+#cpu,
+#memory,
+#custom-clipboard,
+#custom-bluetooth,
+#network {
+  padding: 0 10px;
+}
+
+#clock:hover,
+#battery:hover,
+#custom-cpu:hover,
+#custom-clipboard:hover,
+#custom-bluetooth:hover,
+#network:hover,
+#custom-eye:hover,
+#custom-wallpaper:hover,
+#custom-swaync:hover,
+#backlight:hover,
+#wireplumber:hover {
+  color: @color1;
+}
+
+#custom-eye {
+  padding: 0 10px 0 0;
+}
+
+#custom-powerprofile {
+  padding: 0 8px 0 4px;
+}
+
+/* Remaining Modules */
+#backlight,
+#wireplumber {
+  padding: 0 5px;
+}
+
+/* a ring around the icon: equal width and height, so it stays a circle */
+#wireplumber.muted {
+  min-width: 16px;
+  margin: 3px 5px;
+  padding: 0 4px 0 0; /* the icon is drawn a little right of centre */
+  border: 2px solid @focused2; /* same colour as the charging pill */
+  border-radius: 50%;
+  color: @focused2;
+}
+
+#custom-swaync {
+  padding: 0 10px 0 5px;
+  font-size: 16px;
+  /* same scale as other icons */
+  color: @text;
+}
+
+#battery.charging,
+#battery.plugged {
+  /* a ring like the muted icon's, stretched around the text */
+  margin: 3px 5px;
+  padding: 0 9px;
+  border: 2px solid @focused2;
+  border-radius: 14px;
+  color: @focused2;
+}
+
+#battery.critical:not(.charging) {
+  background-color: @urgent;
+  color: @text;
+  animation: blink 0.5s steps(12) infinite alternate;
+}
+
+@keyframes blink {
+  to {
+    background-color: @second-background;
+    color: @text;
+  }
+}
+
+/* VPN */
+#custom-vpn {
+    color: @text;
+    font-weight: bold;
+}
+

@@ -1,0 +1,12 @@
+/* The desktop wallpaper on Firefox's new tab page.
+
+   waybar/scripts/wallpaper.py keeps wallpaper.jpg in the profile's chrome folder up to date,
+   and Firefox reads it when it starts. This file has to be a copy in that folder, not a link,
+   or Firefox doesn't let the page read the picture. To turn this off, delete userContent.css in
+   that folder and restart Firefox. */
+
+@-moz-document url-prefix("about:newtab"), url-prefix("about:home") {
+  body {
+    background: #111 url("wallpaper.jpg") center / cover no-repeat fixed !important;
+  }
+}

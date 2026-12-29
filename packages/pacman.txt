@@ -1,0 +1,59 @@
+# Desktop
+hyprland
+hyprlock
+hypridle
+hyprsunset
+hyprshot
+xdg-desktop-portal-hyprland
+xdg-desktop-portal-gtk
+polkit-gnome
+gnome-keyring
+waybar
+swaync
+wofi
+awww
+sddm
+qt6-virtualkeyboard
+
+# The bar's trays (Python + GTK 3)
+python
+python-gobject
+python-cairo
+gtk3
+gtk-layer-shell
+libnm
+libnotify
+
+# What the trays control
+networkmanager
+bluez
+bluez-utils
+pipewire
+pipewire-pulse
+wireplumber
+libpulse
+playerctl
+brightnessctl
+power-profiles-daemon
+wireguard-tools
+
+# Apps and tools
+kitty
+thunar
+thunar-archive-plugin
+file-roller
+gvfs
+cava
+starship
+fastfetch
+cliphist
+wl-clipboard
+imagemagick
+librsvg
+
+# Look
+ttf-iosevka-nerd
+ttf-jetbrains-mono
+ttf-nerd-fonts-symbols
+adwaita-icon-theme
+gnome-themes-extra

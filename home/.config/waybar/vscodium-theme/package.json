@@ -1,0 +1,25 @@
+{
+  "name": "desktop-theme",
+  "displayName": "Desktop theme",
+  "description": "Follows the desktop colour theme (written by waybar/scripts/themes.py, based on Catppuccin Mocha).",
+  "version": "1.0.0",
+  "publisher": "pranjal",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.60.0"
+  },
+  "categories": [
+    "Themes"
+  ],
+  "contributes": {
+    "themes": [
+      {
+        "id": "Desktop",
+        "label": "Desktop",
+        "uiTheme": "vs-dark",
+        "path": "./themes/desktop.json",
+        "_watch": true
+      }
+    ]
+  }
+}

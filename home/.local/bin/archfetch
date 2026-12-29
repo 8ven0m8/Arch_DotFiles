@@ -1,0 +1,302 @@
+#!/usr/bin/python3 -SE
+"""Animated Arch logo with system info, in the colours of the desktop theme.
+
+  archfetch            play until a key is pressed (or for PLAY_SECONDS)
+  archfetch --startup  the same, for ~/.bashrc: may clear the screen on a resize
+  archfetch --still    print one frame and leave
+
+The key that stops it is not swallowed: it is left for the shell to read. While it
+plays, the shell's prompt is shown underneath; the shell then draws the real one there.
+"""
+import math
+import os
+import random
+import re
+import select
+import shutil
+import signal
+import subprocess
+import sys
+import termios
+import time
+
+HOME = os.path.expanduser("~")
+LOGOS = HOME + "/.config/archfetch/logos.txt"  # the logo in several sizes, largest first
+SMALL_INFO = HOME + "/.config/fastfetch/phone.jsonc"  # shorter info for narrow windows
+THEMES = HOME + "/.config/waybar/scripts"
+STYLE = HOME + "/.config/waybar/style.css"  # changes whenever the theme does
+PLAY_SECONDS = 120  # then it freezes, so forgotten terminals use no power
+FRAMES, FRAME_SECONDS = 48, 0.125  # one loop is 6 seconds, like the lock screen
+RAMP = ":+osyhdmNM"
+GOLDEN = ["#5E5445", "#6E5F4A", "#80674B", "#956F4D", "#AC7A50", "#C48654", "#D08B57",
+          "#D9A578", "#DDBF9E", "#DDD5C4"]
+GAP = 4
+HOME_SPOT = "\x1b8\x1b7"  # back to the saved cursor position, and keep it saved
+# Tells kitty that this is a shell prompt, so closing the window doesn't ask to confirm.
+PROMPT_MARK = "\x1b]133;A;redraw=0\x07"
+MAX_HEIGHT = 0.55  # share of the window the logo may fill
+ESCAPE = re.compile(r"\x1b\[[0-9;?]*[ -/]*[@-~]|\x1b[()].|\x1b[=>78]|\x1b\][^\x07\x1b]*(?:\x07|\x1b\\)")
+
+
+def rgb(color):
+    return ";".join(str(int(color[i:i + 2], 16)) for i in (1, 3, 5))
+
+
+def theme():
+    """(ten logo shades, accent colour) of the current desktop theme."""
+    try:
+        sys.dont_write_bytecode = True
+        if THEMES not in sys.path:
+            sys.path.insert(0, THEMES)
+        import themes
+        now = {k: themes.solid(v) for k, v in themes.colors(STYLE).items()}
+        return themes.logo_shades(now), now["focused"]
+    except Exception:  # whatever is wrong with the theme, a terminal must still open
+        return GOLDEN, GOLDEN[6]
+
+
+def style_time():
+    try:
+        return os.stat(STYLE).st_mtime_ns
+    except OSError:
+        return 0
+
+
+def width(text):
+    return len(ESCAPE.sub("", text))
+
+
+def system_info(accent, small):
+    command = ["fastfetch", "--logo", "none", "--pipe", "false",
+               "--color-keys", "38;2;" + rgb(accent), "--color-title", "38;2;" + rgb(accent)]
+    if small and os.path.exists(SMALL_INFO):
+        command += ["--config", SMALL_INFO]
+    try:
+        out = subprocess.run(command, capture_output=True, text=True, timeout=3,
+                             stdin=subprocess.DEVNULL).stdout
+    except (OSError, subprocess.TimeoutExpired):
+        return []
+    # Keep the colours, drop every other control sequence.
+    out = ESCAPE.sub(lambda m: m[0] if m[0].endswith("m") else "", out)
+    lines = [line.rstrip("\r") for line in out.split("\n")]
+    while lines and not width(lines[-1]):
+        lines.pop()
+    return lines
+
+
+def cut(text, limit):
+    """Shorten to limit visible characters without breaking a colour code."""
+    if width(text) <= limit:
+        return text
+    out, used, at = "", 0, 0
+    while at < len(text) and used < limit - 1:
+        m = ESCAPE.match(text, at)
+        out += m[0] if m else text[at]
+        used += not m
+        at = m.end() if m else at + 1
+    return out + "…\x1b[0m"
+
+
+class Logo:
+    def __init__(self, art):
+        self.height, self.width = len(art), max(map(len, art))
+        rng = random.Random(7)
+        self.cells = [[(x, x / self.width, y / self.height, rng.random())
+                       for x, c in enumerate(line) if c == "#"] for y, line in enumerate(art)]
+        self.steps = {}
+
+    def levels(self, n):
+        """Brightness of every cell in frame n. Whole wave cycles, so the loop has no jump."""
+        if n not in self.steps:
+            t, turn, sin = n / FRAMES, math.tau, math.sin
+            self.steps[n] = [[(x, min(int(10 * (
+                0.12 + 0.66 * (0.5 + 0.5 * sin(turn * (0.55 * u + 0.9 * v - t))) ** 5
+                + 0.16 * (0.5 + 0.5 * sin(turn * (2.2 * u - 1.3 * v + 2 * t)))
+                + 0.12 * (0.5 + 0.5 * sin(turn * (grain + 3 * t))))), 9))
+                for x, u, v, grain in row] for row in self.cells]
+        return self.steps[n]
+
+    def lines(self, n, inks):
+        result = []
+        for row in self.levels(n):
+            line, at, ink = "", 0, None
+            for x, step in row:
+                line += " " * (x - at)
+                if step != ink:
+                    line, ink = line + inks[step], step
+                line, at = line + RAMP[step], x + 1
+            result.append(line + "\x1b[0m")
+        return result
+
+
+def load_logos():
+    with open(LOGOS, encoding="ascii") as f:
+        return [Logo(art.strip("\n").split("\n")) for art in f.read().split("%")]
+
+
+class Screen:
+    """The logo and info, laid out for one window size."""
+
+    def __init__(self, logos, startup):
+        self.logos, self.startup = logos, startup
+        self.read_theme()
+        self.info = system_info(self.accent, False)
+        self.small = None
+        self.layout()
+
+    def read_theme(self):
+        self.stamp = style_time()
+        shades, self.accent = theme()
+        self.inks = [f"\x1b[38;2;{rgb(s)}m" for s in shades]
+
+    def layout(self):
+        self.cols, self.rows = shutil.get_terminal_size()
+        lines = self.info
+        side = max(map(width, lines), default=0) + GAP
+        fits = [g for g in self.logos if g.width + side <= self.cols
+                and max(g.height, len(lines)) + 5 <= self.rows]
+        roomy = [g for g in fits if g.height <= self.rows * MAX_HEIGHT]
+        self.logo = roomy[0] if roomy else fits[-1] if fits else None
+        self.beside = bool(self.logo) and self.logo.height >= 11
+        if self.beside:
+            self.height = max(self.logo.height, len(lines))
+            self.lines, self.top = lines, (self.height - len(lines)) // 2
+        else:  # narrow: a small logo with short info below it
+            if self.small is None:
+                self.small = system_info(self.accent, True)
+            room = self.rows - len(self.small) - 6
+            fits = [g for g in self.logos if g.width <= self.cols and g.height <= room
+                    and g.height <= max(self.rows * MAX_HEIGHT, 8)]
+            self.logo = fits[0] if fits else None
+            self.top = self.logo.height + 1 if self.logo else 0
+            self.lines = self.small[:max(self.rows - self.top - 4, 0)]
+            self.height = self.top + len(self.lines)
+
+    def frame(self, n):
+        """The logo only, drawn from the top left corner."""
+        return "\r\n".join(self.logo.lines(n, self.inks)) if self.logo else ""
+
+    def whole(self, n):
+        """Everything, ending at the start of the line below."""
+        left = self.logo.width + GAP if self.beside else 0
+        art = self.logo.lines(n, self.inks) if self.logo else []
+        out = ""
+        for y in range(self.height):
+            out += art[y] if y < len(art) else ""
+            i = y - self.top
+            if 0 <= i < len(self.lines):
+                out += (f"\r\x1b[{left}C" if left else "\r") + "\x1b[0m" + cut(
+                    self.lines[i], self.cols - left)
+            out += "\x1b[0m\r\n"
+        return out
+
+
+def start_prompt(cols):
+    """Ask starship for the prompt; it can take a moment, so don't wait for it."""
+    env = {k: v for k, v in os.environ.items() if k != "STARSHIP_SHELL"}
+    try:
+        return subprocess.Popen(["starship", "prompt", f"--terminal-width={cols}"], env=env,
+                                stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                                stderr=subprocess.DEVNULL)
+    except OSError:
+        return None
+
+
+def play(screen):
+    """Animate until a key is pressed, without reading that key."""
+    fd = sys.stdin.fileno()
+    before = termios.tcgetattr(fd)
+    quiet = termios.tcgetattr(fd)
+    quiet[3] &= ~(termios.ICANON | termios.ECHO)
+    wake_read, wake_write = os.pipe()
+    os.set_blocking(wake_write, False)
+    signal.set_wakeup_fd(wake_write)
+    signal.signal(signal.SIGWINCH, lambda *_: None)  # only has to wake the select below
+    signal.signal(signal.SIGINT, lambda *_: None)
+
+    def write(text):
+        data = text.encode()
+        while data:
+            data = data[os.write(1, data):]
+
+    below = 0  # lines from the end of the info down to the saved cursor position
+
+    def begin(n):
+        """Draw everything and leave the cursor, saved, where the prompt goes."""
+        # The empty lines make room first, so that nothing scrolls later.
+        write("\x1b[?2026h" + screen.whole(n) + "\r\n" * 3 + "\x1b[3A"
+              + PROMPT_MARK + "\x1b7\x1b[?2026l")
+
+    start = time.monotonic()
+    number = lambda: int((time.monotonic() - start) / FRAME_SECONDS)
+    try:
+        termios.tcsetattr(fd, termios.TCSANOW, quiet)
+        begin(0)
+        prompt, shown = start_prompt(screen.cols), False
+        checked = 0
+        while time.monotonic() - start < PLAY_SECONDS:
+            wait = FRAME_SECONDS - (time.monotonic() - start) % FRAME_SECONDS
+            ready = select.select([fd, wake_read], [], [], wait)[0]
+            if fd in ready:
+                break
+            if wake_read in ready:
+                if signal.SIGINT in os.read(wake_read, 64):
+                    break
+                if shutil.get_terminal_size() != (screen.cols, screen.rows):
+                    if not screen.startup:
+                        break  # don't wipe what was on the screen before
+                    screen.layout()
+                    below = 0
+                    write("\x1b[H\x1b[2J")
+                    begin(number() % FRAMES)
+                    if prompt and prompt.poll() is None:
+                        prompt.kill()
+                        prompt.wait()
+                    prompt, shown = start_prompt(screen.cols), False
+                continue
+            n = number()
+            if n - checked >= 8:  # about once a second
+                checked = n
+                if style_time() != screen.stamp:
+                    screen.read_theme()
+                    screen.info = system_info(screen.accent, False)
+                    screen.small = None
+                    screen.layout()
+                    write("\x1b[?2026h" + HOME_SPOT + f"\x1b[{screen.height + below}A\r\x1b[J"
+                          + screen.whole(n % FRAMES) + PROMPT_MARK + "\x1b7\x1b[?2026l")
+                    below, shown = 0, False
+            text = ""
+            if prompt and not shown and prompt.poll() is not None:
+                if not hasattr(prompt, "text"):
+                    prompt.text = prompt.communicate()[0].decode(errors="replace")
+                lines = prompt.text.split("\n")
+                if len(lines) > 3 or any(width(x) > screen.cols - 2 for x in lines):
+                    lines = ["", cut(lines[-1], screen.cols - 2)]  # too big for the room made
+                if lines[-1]:
+                    text = (HOME_SPOT + "\x1b[J" + PROMPT_MARK
+                            + "\r\n".join(lines) + "\x1b7")
+                    below = len(lines) - 1
+                shown = True
+            if screen.logo:
+                text += HOME_SPOT + f"\x1b[{screen.height + below}A\r" + screen.frame(n % FRAMES)
+            # Without the cursor while drawing, and with it back behind the prompt after.
+            text = "\x1b[?2026h\x1b[?25l" + text + HOME_SPOT + "\x1b[?25h\x1b[?2026l"
+            write(text)
+        write(HOME_SPOT + (f"\x1b[{below}A" if below else "") + "\r\x1b[J\x1b[?25h")
+    finally:
+        signal.set_wakeup_fd(-1)
+        termios.tcsetattr(fd, termios.TCSANOW, before)  # not FLUSH: keep the pressed key
+
+
+def main():
+    still = "--still" in sys.argv or os.environ.get("TERM", "dumb") == "dumb" or not (
+        sys.stdin.isatty() and sys.stdout.isatty())
+    screen = Screen(load_logos(), "--startup" in sys.argv)
+    if still:
+        sys.stdout.write(screen.whole(0).replace("\r\n", "\n"))
+    else:
+        play(screen)
+
+
+if __name__ == "__main__":
+    main()

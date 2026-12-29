@@ -1,0 +1,53 @@
+{
+  "folders": [
+    {
+      "name": "Arch",
+      "path": "__HOME__/.config/backgrounds/Arch",
+      "theme": "arch"
+    },
+    {
+      "name": "Sakura",
+      "path": "__HOME__/.config/backgrounds/Sakura",
+      "theme": "sakura"
+    },
+    {
+      "name": "Cyberpunk",
+      "path": "__HOME__/.config/backgrounds/Cyberpunk",
+      "theme": "cyberpunk"
+    },
+    {
+      "name": "Kanagawa",
+      "path": "__HOME__/.config/backgrounds/Kanagawa",
+      "theme": "kanagawa"
+    },
+    {
+      "name": "Catppuccin",
+      "path": "__HOME__/.config/backgrounds/Catppuccin",
+      "theme": "catppuccin"
+    },
+    {
+      "name": "Evergreen",
+      "path": "__HOME__/.config/backgrounds/Evergreen",
+      "theme": "evergreen"
+    },
+    {
+      "name": "Monochrome",
+      "path": "__HOME__/.config/backgrounds/Monochrome",
+      "theme": "monochrome"
+    },
+    {
+      "name": "Ocean",
+      "path": "__HOME__/.config/backgrounds/Ocean",
+      "theme": "ocean"
+    },
+    {
+      "name": "Vintage",
+      "path": "__HOME__/.config/backgrounds/Vintage",
+      "theme": "vintage"
+    }
+  ],
+  "selected": "__HOME__/.config/backgrounds/Arch",
+  "style": "Grow",
+  "seconds": 0.5,
+  "every": 5
+}

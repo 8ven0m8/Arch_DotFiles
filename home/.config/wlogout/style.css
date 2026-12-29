@@ -1,0 +1,56 @@
+/* Same palette as ~/.config/waybar/style.css */
+@define-color background #1F1F28;
+@define-color second-background #363646;
+@define-color text #DCD7BA;
+@define-color borders #938F88;
+@define-color focused #FFA066;
+@define-color color1 #98BB6C;
+
+* {
+  background-image: none;
+  box-shadow: none;
+  text-shadow: none;
+  font-family: "Iosevka Nerd Font", monospace;
+}
+
+window { background-color: transparent; }
+
+/* The card behind the buttons */
+grid {
+  background-color: @background;
+  border: 2px solid @focused;
+  padding: 14px;
+}
+
+button {
+  color: @text;
+  background-color: @background;
+  background-repeat: no-repeat;
+  background-position: center 38%;
+  background-size: 64px;
+  border: 1px solid alpha(@borders, 0.5);
+  border-radius: 0;
+  margin: 6px;
+  font-size: 18px;
+  outline-style: none;
+}
+
+button:hover, button:focus, button:active {
+  background-color: @second-background;
+  border-color: @focused;
+  color: @color1;
+}
+
+/* Icons: wlogout's own, recoloured. The -hover ones are green. */
+#lock { background-image: url("icons/lock.svg"); }
+#lock:hover, #lock:focus, #lock:active { background-image: url("icons/lock-hover.svg"); }
+#logout { background-image: url("icons/logout.svg"); }
+#logout:hover, #logout:focus, #logout:active { background-image: url("icons/logout-hover.svg"); }
+#suspend { background-image: url("icons/suspend.svg"); }
+#suspend:hover, #suspend:focus, #suspend:active { background-image: url("icons/suspend-hover.svg"); }
+#hibernate { background-image: url("icons/hibernate.svg"); }
+#hibernate:hover, #hibernate:focus, #hibernate:active { background-image: url("icons/hibernate-hover.svg"); }
+#shutdown { background-image: url("icons/shutdown.svg"); }
+#shutdown:hover, #shutdown:focus, #shutdown:active { background-image: url("icons/shutdown-hover.svg"); }
+#reboot { background-image: url("icons/reboot.svg"); }
+#reboot:hover, #reboot:focus, #reboot:active { background-image: url("icons/reboot-hover.svg"); }

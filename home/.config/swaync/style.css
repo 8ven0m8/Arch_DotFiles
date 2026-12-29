@@ -1,0 +1,134 @@
+/* Same palette as ~/.config/waybar/style.css */
+@define-color background #1F1F28;
+@define-color second-background #363646;
+@define-color text #DCD7BA;
+@define-color borders #938F88;
+@define-color focused #FFA066;
+@define-color frame #FFA066;
+@define-color focused2 #7E9CD8;
+@define-color color1 #98BB6C;
+@define-color urgent #FF5D62;
+
+:root {
+  --notification-icon-size: 40px;
+  --notification-group-icon-size: 18px;
+  --border-radius: 0px;
+  --font-size-body: 14px;
+  --font-size-summary: 15px;
+}
+
+* {
+  font-family: "Iosevka Nerd Font", monospace;
+  font-size: 15px;
+  color: @text;
+  text-shadow: none;
+  box-shadow: none;
+  outline: none;
+  border-radius: 0;
+}
+
+/* Panel */
+.control-center {
+  background: @background;
+  border: 2px solid @frame;
+  padding: 0; /* padding here pushes the last slider out of view */
+}
+/* Drop down from the bar's lower edge, where this window starts */
+@keyframes drop-down {
+  from { transform: translateY(-640px); }
+  to { transform: translateY(0); }
+}
+.open .control-center, .open.control-center { animation: drop-down 200ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+.widget { margin: 0 8px; padding: 6px; }
+.control-center .control-center-list-placeholder { color: @borders; opacity: 0.6; }
+
+button {
+  background: transparent;
+  border: none;
+  padding: 4px 8px;
+  min-height: 0;
+}
+button:hover { background: @second-background; color: @color1; }
+button:hover label { color: @color1; }
+
+/* Header */
+/* The first and last rows carry the panel's top and bottom spacing */
+.widget-title { margin-top: 8px; border-bottom: 1px solid @borders; }
+.widget-title > label { font-size: 15px; font-weight: bold; color: @focused2; }
+
+/* Do not disturb */
+.widget-dnd { padding: 10px 6px; }
+.widget-dnd label { font-size: 15px; }
+.widget-dnd switch {
+  background: @second-background;
+  border: 1px solid @borders;
+  padding: 2px;
+  min-height: 0;
+}
+.widget-dnd switch:checked { background: @color1; border-color: @color1; }
+.widget-dnd switch slider { background: @text; min-width: 20px; min-height: 16px; }
+
+/* Notifications, in the panel and as popups */
+.notification-row, .notification-row:focus, .notification-group:focus { background: transparent; }
+.notification-row .notification-background { padding: 4px 6px; }
+.notification-row .notification-background .notification {
+  background: @second-background;
+  border: 1px solid @borders;
+}
+.notification-row .notification-background .notification.critical {
+  border: 2px solid @urgent;
+}
+.floating-notifications .notification-background .notification {
+  background: @background;
+  border: 2px solid @focused;
+}
+.notification-row .notification-background .notification .notification-default-action { padding: 8px; }
+.notification-row .notification-background .notification .notification-default-action:hover,
+.control-center .control-center-list .notification .notification-default-action:hover {
+  background: alpha(@focused2, 0.12);
+}
+.notification-content .image { border-radius: 0; margin: 0 8px 0 0; }
+.notification-content .text-box .summary { font-weight: bold; color: @focused2; }
+.notification-content .text-box .time { font-size: 12px; font-weight: normal; color: @borders; }
+.notification-content .text-box .body { color: @text; }
+.notification-row .notification-background .notification .notification-action > button {
+  border: 1px solid @borders;
+}
+.close-button {
+  background: transparent;
+  color: @borders;
+  min-width: 20px;
+  min-height: 20px;
+  padding: 0;
+}
+.close-button:hover { background: @urgent; color: @text; }
+
+/* Groups */
+.notification-group .notification-group-headers,
+.notification-group .notification-group-buttons { margin: 0 8px; }
+.notification-group .notification-group-headers .notification-group-header {
+  font-size: 13px;
+  color: @borders;
+}
+.notification-group.collapsed .notification-row .notification { background: @second-background; }
+
+/* Sliders */
+.widget-backlight { margin-bottom: 12px; }
+.widget-volume { border-top: 1px solid @borders; padding-top: 10px; }
+.widget-volume label, .widget-backlight label { font-size: 18px; margin: 0 6px; }
+scale { padding: 6px; }
+scale trough { background: @second-background; min-height: 6px; margin: 0; }
+scale trough highlight { background: @color1; min-height: 6px; }
+scale trough slider {
+  background: @text;
+  border: none;
+  min-width: 10px;
+  min-height: 16px;
+  margin: -5px 0;
+}
+scrollbar, scrollbar trough { background: transparent; border: none; }
+scrollbar slider { background: @borders; min-width: 4px; }
+/* Only the notification list scrolls, so hide the bar of the panel around it */
+scrollbar { opacity: 0; }
+.widget-notifications scrollbar, .control-center-list scrollbar { opacity: 1; }
+tooltip { background: @second-background; }

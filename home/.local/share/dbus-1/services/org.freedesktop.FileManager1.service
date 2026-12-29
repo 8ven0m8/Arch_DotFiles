@@ -1,0 +1,5 @@
+# "Show in folder" from other apps opens Thunar. Nautilus claims the same name system-wide.
+[D-BUS Service]
+Name=org.freedesktop.FileManager1
+Exec=/usr/bin/Thunar --gapplication-service
+SystemdService=thunar.service

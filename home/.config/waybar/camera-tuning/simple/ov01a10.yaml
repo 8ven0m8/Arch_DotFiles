@@ -1,0 +1,19 @@
+%YAML 1.1
+---
+# Picture tuning for this laptop's camera (OmniVision OV01A10), used by webcam.py.
+# libcamera ships none, and falls back to a generic "uncalibrated" profile.
+# - blackLevel stops noise in dark scenes from shifting black and washing out the picture
+# - the matrix raises colour by 25% before brightness curves are applied; every row adds
+#   up to 1, so white and grey stay neutral. It is not a measured calibration.
+version: 1
+algorithms:
+  - BlackLevel:
+      blackLevel: 4096
+  - Awb:
+  - Ccm:
+      ccms:
+        - ct: 5000
+          ccm: [ 1.1752, -0.1467, -0.0285, -0.0747, 1.1033, -0.0285, -0.0747, -0.1467, 1.2215 ]
+  - Adjust:
+  - Agc:
+...

@@ -1,0 +1,59 @@
+/* Firefox in the desktop theme's colours.
+
+   These colour names come from the GTK theme that waybar/scripts/themes.py writes, and Firefox
+   updates them by itself when the theme changes. In that theme:
+     -moz-headerbar  darkest background     -moz-dialog      background
+     Field           raised background      SelectedItem     accent
+   To turn this off, delete the "chrome" folder in the Firefox profile and restart Firefox. */
+
+:root {
+  --toolbox-background-color: -moz-headerbar !important;
+  --toolbox-background-color-inactive: -moz-headerbar !important;
+  --toolbox-text-color: -moz-dialogtext !important;
+  --toolbox-text-color-inactive: color-mix(in srgb, -moz-dialogtext 70%, -moz-headerbar) !important;
+  --toolbox-background-gradient: none !important;
+  --toolbar-background-color: -moz-dialog !important;
+  --toolbar-text-color: -moz-dialogtext !important;
+  --toolbarbutton-icon-fill: -moz-dialogtext !important;
+
+  --toolbar-field-background-color: Field !important;
+  --toolbar-field-text-color: FieldText !important;
+  --toolbar-field-border-color: transparent !important;
+  --toolbar-field-background-color-focus: Field !important;
+  --toolbar-field-text-color-focus: FieldText !important;
+  --toolbar-field-border-color-focus: SelectedItem !important;
+
+  --tab-background-color-selected: Field !important;
+  --tab-text-color-selected: FieldText !important;
+  --tab-selected-bgcolor: Field !important;
+  --tab-selected-textcolor: FieldText !important;
+
+  --panel-background-color: -moz-dialog !important;
+  --panel-text-color: -moz-dialogtext !important;
+  --panel-border-color: SelectedItem !important;
+  --sidebar-background-color: -moz-dialog !important;
+  --sidebar-text-color: -moz-dialogtext !important;
+
+  --color-accent-primary: SelectedItem !important;
+  --color-accent-primary-hover: color-mix(in srgb, SelectedItem 85%, white) !important;
+  --color-accent-primary-active: color-mix(in srgb, SelectedItem 85%, black) !important;
+  --button-text-color-primary: SelectedItemText !important;
+  --focus-outline-color: SelectedItem !important;
+  --link-color: SelectedItem !important;
+  --link-color-hover: SelectedItem !important;
+  --chrome-content-separator-color: ThreeDShadow !important;
+  --tabs-navbar-separator-color: transparent !important;
+}
+
+/* An add-on theme with a picture would cover all of this */
+:root[lwtheme], :root[lwtheme] body, :root[lwtheme] #navigator-toolbox, :root[lwtheme] .browser-toolbox-background {
+  background-image: none !important;
+}
+:root[lwtheme] #navigator-toolbox, :root[lwtheme] .browser-toolbox-background {
+  background-color: -moz-headerbar !important;
+  color: -moz-dialogtext !important;
+}
+
+.tabbrowser-tab[selected] .tab-background {
+  box-shadow: inset 0 -2px 0 SelectedItem !important;
+}
