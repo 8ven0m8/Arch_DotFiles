@@ -155,7 +155,8 @@ The wallpaper, theme and display trays work with the arrow keys, `Enter` and `Es
 | `install.sh` | The installer |
 | `wallpapers.py`, `wallpapers.json` | Downloads the wallpapers from their sources |
 | `packages/` | Package lists |
-| `tools/collect.py` | Copies my live config into `home/`, without the private parts |
+| `tools/collect.py` | Copies my live config into `home/`, without the private parts and in the Arch theme's colours |
+| `tools/dotsync` | Runs that, shows the changes and pushes them |
 
 ## Credits
 

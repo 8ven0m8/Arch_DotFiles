@@ -1,15 +1,15 @@
 /* colors defined at top for easy configuring */
-@define-color background rgba(31, 31, 40, 0.8);
-@define-color second-background rgba(54, 54, 70, 0.9);
-@define-color text #DCD7BA;
-@define-color borders #938F88;
-@define-color focused #FFA066;
-@define-color frame #FFA066; /* borders of the bar and its panels */
-@define-color focused2 #7E9CD8;
-@define-color color1 #98BB6C;
-@define-color color2 #98BB6C;
-@define-color color3 #98BB6C;
-@define-color urgent #FF5D62;
+@define-color background rgba(36, 36, 36, 0.8);
+@define-color second-background rgba(56, 56, 56, 0.9);
+@define-color text #EEEEEE;
+@define-color borders #9A9A9A;
+@define-color focused #1793D1;
+@define-color frame #1793D1; /* borders of the bar and its panels */
+@define-color focused2 #FFFFFF;
+@define-color color1 #57E389;
+@define-color color2 #57E389;
+@define-color color3 #57E389;
+@define-color urgent #F66151;
 
 
 /* font declared */

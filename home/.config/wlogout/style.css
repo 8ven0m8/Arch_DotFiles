@@ -1,10 +1,10 @@
 /* Same palette as ~/.config/waybar/style.css */
-@define-color background #1F1F28;
-@define-color second-background #363646;
-@define-color text #DCD7BA;
-@define-color borders #938F88;
-@define-color focused #FFA066;
-@define-color color1 #98BB6C;
+@define-color background #242424;
+@define-color second-background #383838;
+@define-color text #EEEEEE;
+@define-color borders #9A9A9A;
+@define-color focused #1793D1;
+@define-color color1 #57E389;
 
 * {
   background-image: none;

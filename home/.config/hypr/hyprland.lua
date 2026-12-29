@@ -143,7 +143,7 @@ hl.config({
         allow_tearing = false,
         layout = "dwindle",
         col = {
-            active_border = "rgba(FFA066ff)",
+            active_border = "rgba(1793D1ff)",
             inactive_border = "rgba(595959aa)",
         },
     },

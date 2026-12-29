@@ -1,13 +1,13 @@
 /* Same palette as ~/.config/waybar/style.css */
-@define-color background #1F1F28;
-@define-color second-background #363646;
-@define-color text #DCD7BA;
-@define-color borders #938F88;
-@define-color focused #FFA066;
-@define-color frame #FFA066;
-@define-color focused2 #7E9CD8;
-@define-color color1 #98BB6C;
-@define-color urgent #FF5D62;
+@define-color background #242424;
+@define-color second-background #383838;
+@define-color text #EEEEEE;
+@define-color borders #9A9A9A;
+@define-color focused #1793D1;
+@define-color frame #1793D1;
+@define-color focused2 #FFFFFF;
+@define-color color1 #57E389;
+@define-color urgent #F66151;
 
 :root {
   --notification-icon-size: 40px;

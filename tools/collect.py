@@ -2,8 +2,10 @@
 """Copy the live config into this repo.  Usage: tools/collect.py
 
 Only what is listed here is copied, and personal bits (private links, monitor settings, home
-folder paths) are taken out on the way. It stops if something private is still in there.
+folder paths) are taken out on the way. The colours are always saved as the Arch theme, so that
+switching themes isn't a change. It stops if something private is still in there.
 """
+import importlib.util
 import json
 import os
 import re
@@ -54,7 +56,9 @@ COPY = """
 .local/share/dbus-1/services/org.freedesktop.FileManager1.service
 """.split()
 SKIP = shutil.ignore_patterns("*.bak*", "*.save", "*.tmp", "__pycache__", "*.pyc")
-PRIVATE = re.compile(r"/home/(?!\$)\w+|affine|pranjalsapkota|@gmail|BEGIN [A-Z ]*PRIVATE KEY|gh[po]_\w{20}")
+PRIVATE = re.compile(
+    r"/home/(?!\$)\w+|affine|pranjalsapkota|@gmail|BEGIN [A-Z ]*PRIVATE KEY|gh[po]_\w{20}|sk-\w{16}"
+    r"|(?i:password|passwd|token|secret|api_?key|psk)[\"']?\s*[=:]\s*[\"'][^\"'\s]{8,}[\"']")
 
 
 def cut(text, start, end, new=""):
@@ -91,6 +95,34 @@ CLEAN = {".config/hypr/hyprland.lua": hyprland, ".config/waybar/config": waybar,
          ".config/waybar/wallpaper.json": wallpaper}
 
 
+def arch_colors():
+    """Recolour the copy, with the copy's own themes.py. The live desktop isn't touched."""
+    os.environ["HOME"] = TARGET  # themes.py finds all its files from here
+    sys.dont_write_bytecode = True
+    spec = importlib.util.spec_from_file_location("themes", TARGET + "/.config/waybar/scripts/themes.py")
+    t = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(t)
+    assert t.CONFIG.startswith(TARGET)
+    t.LOGIN_INSTALLED = os.devnull  # not the real login screen
+    theme = dict(t.themes())["arch"]
+    flat = {k: t.solid(v) for k, v in theme.items()}
+    t.recolor_css(t.BAR, theme)
+    for name in ("swaync", "wlogout", "wofi"):
+        t.recolor_css(f"{t.CONFIG}{name}/style.css", flat)
+    t.recolor(t.CONFIG + "hypr/hyprland.lua", t.HYPRLAND, flat)
+    t.recolor(t.CONFIG + "hypr/hyprlock.conf", t.HYPRLOCK, flat)
+    t.recolor(t.CONFIG + "cava/config", t.CAVA, flat)
+    for icon in os.listdir(t.CONFIG + "wlogout/icons"):
+        t.recolor(t.CONFIG + "wlogout/icons/" + icon,
+                  [(t.ICON, "color1" if icon.endswith("-hover.svg") else "text")], flat)
+    t.login_screen(flat)
+    path = t.CONFIG + "gtk-3.0/settings.ini"
+    with open(path, encoding="utf-8") as f:
+        text = f.read()
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(re.sub(r"(?m)^(gtk-(?:icon-)?theme-name=).*", r"\1desktop-theme-a", text))
+
+
 def main():
     shutil.rmtree(TARGET, ignore_errors=True)
     for name in COPY:
@@ -106,6 +138,7 @@ def main():
             text = f.read()
         with open(path, "w", encoding="utf-8") as f:
             f.write(clean(text))
+    arch_colors()
 
     found = []
     for folder, _dirs, files in os.walk(TARGET):

@@ -1,9 +1,9 @@
 /* These are set by ~/.config/waybar/scripts/themes.py */
-@define-color background #1F1F28;
-@define-color launcher-background #16161D;
-@define-color frame #FFA066;
-@define-color launcher-text #DCD7BA;
-@define-color launcher-highlight #2D4F67;
+@define-color background #242424;
+@define-color launcher-background #1E1E1E;
+@define-color frame #1793D1;
+@define-color launcher-text #EEEEEE;
+@define-color launcher-highlight #14455F;
 
 window {
 margin: 0px;

@@ -162,12 +162,12 @@ gradient = 1
 gradient_count = 0
 gradient_color_1 = '#7699A3'
 gradient_color_2 = '#8D7AAE'
-gradient_color_3 = '#98BB6C'
-gradient_color_4 = '#FFA066'
-gradient_color_5 = '#7E9CD8'
-gradient_color_6 = '#938F88'
-gradient_color_7 = '#FF5D62'
-gradient_color_8 = '#DCD7BA'
+gradient_color_3 = '#57E389'
+gradient_color_4 = '#1793D1'
+gradient_color_5 = '#FFFFFF'
+gradient_color_6 = '#9A9A9A'
+gradient_color_7 = '#F66151'
+gradient_color_8 = '#EEEEEE'
 
 
 

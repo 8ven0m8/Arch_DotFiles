@@ -1,0 +1,44 @@
+#!/bin/bash
+# Put the changes to my live config on GitHub, after showing them.
+#
+#   dotsync                  asks before anything is pushed
+#   dotsync "What changed"   the same, with a message for the commit
+set -euo pipefail
+
+cd "$(dirname "$(readlink -f "$0")")/.."
+case "${1:-}" in -h | --help) sed -n '2,/^set/{/^#/s/^# \{0,1\}//p}' "$0"; exit ;; esac
+
+git pull -q --rebase --autostash  # changes made on GitHub or another computer
+tools/collect.py > /dev/null
+git add -A
+
+if git diff --cached --quiet; then
+    if [ -n "$(git log '@{upstream}..')" ]; then
+        git push -q && echo "Pushed what was still waiting."
+    else
+        echo "Nothing to sync, GitHub is up to date."
+    fi
+    exit
+fi
+
+git --no-pager diff --cached --stat
+while true; do
+    echo
+    read -rp "Push this to GitHub, where everyone can see it? [y]es, [d]iff, [N]o: " answer || answer=n
+    case "$answer" in
+        [yY]*) break ;;
+        [dD]*) git diff --cached ;;
+        *) git reset -q; echo "Nothing was pushed."; exit ;;
+    esac
+done
+
+message=${1:-}
+if [ -z "$message" ]; then
+    names=$(git diff --cached --name-only | xargs -d '\n' -n1 basename | sort -u)
+    message="Update $(head -3 <<< "$names" | paste -sd, | sed 's/,/, /g')"
+    count=$(wc -l <<< "$names")
+    [ "$count" -le 3 ] || message+=" and $((count - 3)) more"
+fi
+git commit -qm "$message"
+git push -q
+echo "Pushed: $message"
