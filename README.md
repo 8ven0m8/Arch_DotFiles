@@ -36,6 +36,22 @@ It makes its colours from the picture on screen, again for every new wallpaper.
   </tr>
 </table>
 
+## The bar
+
+Workspaces show the icon of the app you used last in them, with a count if there are more windows. An empty one shows its number. The highlight follows your fingers during a three-finger swipe:
+
+<p align="center"><img src="screenshots/workspaces.gif" alt="The highlight gliding between workspace icons" width="480"></p>
+
+Hold `SUPER+ALT+H` and press an arrow to move the bar to that side of the screen. The trays, notifications and launcher come along, and with the bar at the left or right, workspaces slide and swipe up and down.
+
+<table>
+  <tr>
+    <td align="center" width="33%"><img src="screenshots/bar-left.jpg" alt="Bar on the left"><br><b>Left</b><br><sub>percentages move under their icons</sub></td>
+    <td align="center" width="33%"><img src="screenshots/bar-right.jpg" alt="Bar on the right with the theme tray"><br><b>Right</b><br><sub>trays open beside the bar</sub></td>
+    <td align="center" width="33%"><img src="screenshots/bar-bottom.jpg" alt="Bar at the bottom with the wallpaper tray"><br><b>Bottom</b><br><sub>trays slide up</sub></td>
+  </tr>
+</table>
+
 ## Trays and screens
 
 Everything in the bar opens a tray that slides out from under it.
@@ -47,7 +63,7 @@ Everything in the bar opens a tray that slides out from under it.
   </tr>
   <tr>
     <td align="center" width="50%"><img src="screenshots/tray-display.jpg" alt="Displays"><br><b>Displays</b><br><sub>layout, resolution, scale, HDR and night light</sub></td>
-    <td align="center" width="50%"><img src="screenshots/tray-notifications.jpg" alt="Notifications"><br><b>Notifications</b><br><sub>with reminders ten minutes before calendar events</sub></td>
+    <td align="center" width="50%"><img src="screenshots/tray-notifications.jpg" alt="Notifications"><br><b>Notifications</b><br><sub>with the icon of each app, and reminders ten minutes before calendar events</sub></td>
   </tr>
   <tr>
     <td align="center" width="50%"><img src="screenshots/tray-theme.jpg" alt="Themes"><br><b>Themes</b><br><sub>one click recolours everything</sub></td>
@@ -67,10 +83,11 @@ Everything in the bar opens a tray that slides out from under it.
   </tr>
   <tr>
     <td align="center" width="50%"><img src="screenshots/osd.jpg" alt="Volume and brightness"><br><b>Volume and brightness</b><br><sub>a small popup for the media keys</sub></td>
+    <td align="center" width="50%"><img src="screenshots/tray-tailscale.jpg" alt="Tailscale"><br><b>Tailscale</b><br><sub>devices, exit nodes and options, and a notification when a device connects or disconnects</sub></td>
   </tr>
 </table>
 
-There are also trays for Tailscale, Wi-Fi, Bluetooth, sound, battery, CPU and memory, and the webcam.
+There are also trays for Wi-Fi, Bluetooth, sound, battery, CPU and memory, and the webcam.
 
 ## Requirements
 
@@ -152,10 +169,11 @@ Copy the files from `~/.config-backup-<date>` back to your home folder. For the 
 | `SUPER+ALT+T` | Theme tray |
 | `SUPER+ALT+D` | Display tray |
 | `SUPER+ALT+H` | Hide or show the bar |
-| `SUPER+ALT+H` + arrow | Move the bar to that side of the screen (keep holding `H`). At the left or right, workspaces slide and swipe up and down |
+| `SUPER+ALT+H` + arrow | Move the bar to that side of the screen (keep holding `H`) |
 | `SUPER+ALT+S` | Capture tray |
 | `SUPER+ALT+R` | Record the screen, or stop |
 | `SUPER+1` to `0` | Go to a workspace (with `SHIFT`: move the window there) |
+| Three-finger swipe | Next or previous workspace: sideways, or up and down when the bar is at the left or right |
 
 The wallpaper, theme and display trays work with the arrow keys, `Enter` and `Esc`.
 
@@ -173,7 +191,7 @@ The wallpaper, theme and display trays work with the arrow keys, `Enter` and `Es
 
 - It was made on a Dell XPS 13 Plus (9320). The webcam tray is for laptops whose camera needs libcamera, and the charge limit in the battery tray needs a driver that supports it. The rest isn't tied to that laptop.
 - `notifications.py` starts swaync and gives it an icon for every installed app. Newly installed apps are picked up at the next login.
-- Workspaces show the icon of the app used last in them, with a count if there are more windows, and the highlight follows a three-finger swipe. Both come from a small Waybar module in `~/.config/waybar/swipe`; without it there are plain numbers. `install.sh --build` there makes only the icons work. The swipe reads the touchpad, so its installer adds a udev rule that lets your user do that (`install.sh --undo` there takes it back).
+- The workspace icons and the swipe highlight come from a small Waybar module in `~/.config/waybar/swipe`; without it there are plain numbers. `install.sh --build` there makes only the icons work. The swipe reads the touchpad, so its installer adds a udev rule that lets your user do that (`install.sh --undo` there takes it back).
 - Firefox's new tab page shows the wallpaper that was up when Firefox started.
 - A big Firefox update can rename the colours that `firefox-theme/userChrome.css` uses.
 
