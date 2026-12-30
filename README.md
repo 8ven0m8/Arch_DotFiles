@@ -52,6 +52,14 @@ Hold `SUPER+ALT+H` and press an arrow to move the bar to that side of the screen
   </tr>
 </table>
 
+## Music
+
+While something is playing, a music card opens beside the notifications. Its turntable is drawn in ASCII: the needle drops when you press play, the record carries the album cover, and it coasts to a stop when you pause.
+
+<p align="center"><img src="screenshots/music.webp" alt="The music card with its spinning ASCII record" width="384"></p>
+
+It works with anything that supports media keys, such as Spotify, browsers and most players. Click the record to play or pause.
+
 ## Trays and screens
 
 Everything in the bar opens a tray that slides out from under it.
