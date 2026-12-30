@@ -12,7 +12,7 @@ from gi.repository import Gdk, GdkPixbuf, GLib, Gtk
 
 import themes
 import wallpaper
-from traymenu import BAR, SLIDE_MS, KeyPanel, beside_bar, button, control_lines, key_hints, label, load_css
+from traymenu import BAR, KeyPanel, beside_bar, button, control_lines, key_hints, label, load_css
 
 COLUMNS, ROWS = 4, 4  # of the pictures on show; more can be scrolled to
 THUMB = (132, 78)
@@ -74,11 +74,6 @@ class WallpaperPanel(KeyPanel):
     def show_side(self, *_):
         if not self.closing:
             self.side_revealer.set_reveal_child(True)
-
-    def close_panel(self, *_):
-        self.side_revealer.set_transition_duration(SLIDE_MS)  # leave together with the folders
-        self.side_revealer.set_reveal_child(False)
-        return super().close_panel()
 
     # --- keyboard ---------------------------------------------------------
     def cards(self):

@@ -255,6 +255,7 @@ class Panel(Gtk.Window):
             "top": (edge, Gtk.Align.START, "SLIDE_DOWN"), "bottom": (edge, Gtk.Align.END, "SLIDE_UP"),
             "left": (Gtk.Align.START, edge, "SLIDE_RIGHT"), "right": (Gtk.Align.END, edge, "SLIDE_LEFT")}[BAR]
         self.closing = False
+        self.side_revealer = None  # set by panels with a second card beside this one
         self.revealer = Gtk.Revealer(halign=across, valign=down)
         self.revealer.set_transition_type(getattr(Gtk.RevealerTransitionType, slide))
         self.revealer.set_transition_duration(SLIDE_MS)
@@ -311,10 +312,19 @@ class Panel(Gtk.Window):
         if not self.closing:
             self.closing = True
             GtkLayerShell.set_keyboard_mode(self, GtkLayerShell.KeyboardMode.NONE)
-            self.revealer.set_reveal_child(False)
-            # Exit directly: Gtk.main_quit() can deadlock here in its final Wayland sync.
-            GLib.timeout_add(SLIDE_MS + 40, lambda: os._exit(0))
+            # The reverse of opening: a card beside this one goes back in first.
+            if self.side_revealer and self.side_revealer.get_reveal_child():
+                self.side_revealer.set_reveal_child(False)
+                GLib.timeout_add(self.side_revealer.get_transition_duration() + 20, self.slide_away)
+            else:
+                self.slide_away()
         return True
+
+    def slide_away(self):
+        self.revealer.set_reveal_child(False)
+        # Exit directly: Gtk.main_quit() can deadlock here in its final Wayland sync.
+        GLib.timeout_add(SLIDE_MS + 40, lambda: os._exit(0))
+        return False
 
     def open_settings(self):
         try:
@@ -1112,7 +1122,7 @@ def replace_running(mode):
         os.kill(int(pid), signal.SIGTERM)
         if old_mode != mode:
             # Let it finish sliding away, so two panels are never on screen together.
-            for _ in range(50):
+            for _ in range(100):
                 time.sleep(0.01)
                 with open(f"/proc/{int(pid)}/cmdline", "rb") as f:
                     if not f.read():  # exited, waiting to be reaped

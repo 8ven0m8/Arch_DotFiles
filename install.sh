@@ -77,6 +77,8 @@ config() {
     sed -i "s|__HOME__|$HOME|g" "$HOME/.config/waybar/wallpaper.json"
     sed -i "s|\"~/.config/waybar/swipe|\"$HOME/.config/waybar/swipe|" "$HOME/.config/waybar/config"
     mkdir -p "$HOME/.config/backgrounds"
+    # So that apps notice the new kitty icon
+    gtk-update-icon-cache -qft "$HOME/.local/share/icons/hicolor" 2> /dev/null || true
 
     # The brightness slider in the notification panel needs the screen's own name
     local light; light=$(ls /sys/class/backlight 2> /dev/null | head -1)

@@ -9,7 +9,7 @@ from zoneinfo import ZoneInfo
 from gi.repository import Gdk, Gio, GLib, Gtk
 
 import clock_format
-from traymenu import BAR, SLIDE_MS, LivePanel, button, label
+from traymenu import BAR, LivePanel, button, label
 from traymenu_sunmap import SunMapCard
 
 SAVED = os.path.expanduser("~/.config/waybar/worldclocks.json")
@@ -128,16 +128,16 @@ class ClockPanel(LivePanel):
     # --- the daylight map, left of the panel --------------------------------
     def add_map(self):
         self.sunmap = SunMapCard(clock_text, self.open_app)
-        self.map_revealer = Gtk.Revealer()  # as tall as the panel beside it
+        self.side_revealer = Gtk.Revealer()  # as tall as the panel beside it
         after = BAR == "left"  # then the map is on the other side of the panel
-        self.map_revealer.set_transition_type(
+        self.side_revealer.set_transition_type(
             Gtk.RevealerTransitionType.SLIDE_RIGHT if after else Gtk.RevealerTransitionType.SLIDE_LEFT)
-        self.map_revealer.set_transition_duration(MAP_SLIDE_MS)
-        self.map_revealer.add(self.sunmap)
+        self.side_revealer.set_transition_duration(MAP_SLIDE_MS)
+        self.side_revealer.add(self.sunmap)
         # Side by side, so the map slides out from the panel's edge.
         self.remove(self.revealer)
         both = Gtk.Box(halign=self.revealer.get_halign(), valign=self.revealer.get_valign())
-        for w in (self.revealer, self.map_revealer) if after else (self.map_revealer, self.revealer):
+        for w in (self.revealer, self.side_revealer) if after else (self.side_revealer, self.revealer):
             both.pack_start(w, False, False, 0)
         card = self.revealer.get_child().get_child()
         (card.set_margin_end if after else card.set_margin_start)(6)
@@ -152,12 +152,7 @@ class ClockPanel(LivePanel):
     def show_map(self, *_):
         """Like the music card: wait until the panel is down, then come out from its side."""
         if not self.closing:
-            self.map_revealer.set_reveal_child(True)
-
-    def close_panel(self, *_):
-        self.map_revealer.set_transition_duration(SLIDE_MS)  # leave together with the panel
-        self.map_revealer.set_reveal_child(False)
-        return super().close_panel()
+            self.side_revealer.set_reveal_child(True)
 
     def show_places(self, d):
         def place(zone):

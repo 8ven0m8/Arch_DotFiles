@@ -62,6 +62,8 @@ COPY = """
 .config/systemd/user/swaync.service.d/icons.conf
 .local/bin/archfetch
 .local/share/dbus-1/services/org.freedesktop.FileManager1.service
+.local/share/icons/hicolor/scalable/apps/kitty.svg
+.local/share/icons/hicolor/256x256/apps/kitty.png
 """.split()
 SKIP = shutil.ignore_patterns("*.bak*", "*.save", "*.tmp", "__pycache__", "*.pyc")
 PRIVATE = re.compile(
