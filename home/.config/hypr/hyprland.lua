@@ -224,6 +224,14 @@ hl.layer_rule({
     match = { namespace = "^(swaync-control-center|waybar-osd)$" },
     animation = "fade",
 })
+-- ALT+TAB: the desktop behind the previews is dimmed and blurred
+hl.layer_rule({
+    name = "switcher",
+    match = { namespace = "^waybar-switcher$" },
+    animation = "fade",
+    blur = true,
+    ignore_alpha = 0.3,
+})
 
 -- Ref https://wiki.hypr.land/Configuring/Workspace-Rules/
 
@@ -412,6 +420,10 @@ hl.bind(mainMod .. " + ALT + " .. "S", hl.dsp.exec_cmd("~/.config/waybar/scripts
 
 hl.bind(mainMod .. " + ALT + " .. "R", hl.dsp.exec_cmd("~/.config/waybar/scripts/capture.py toggle"), { description = "Screenshots|Record the screen, or stop" })
 
+hl.bind(mainMod .. " + ALT + " .. "C", hl.dsp.exec_cmd("~/.config/waybar/scripts/capture.py text"), { description = "Screenshots|Copy text from the screen" })
+
+hl.bind(mainMod .. " + ALT + " .. "P", hl.dsp.exec_cmd("~/.config/waybar/scripts/capture.py colour"), { description = "Screenshots|Copy a colour from the screen" })
+
 -- SUPER+ALT+H hides or shows the bar. It waits until H is let go, because holding it and
 -- pressing an arrow moves the bar to that side instead.
 local bar_moved, h_timer = false, nil
@@ -440,6 +452,10 @@ hl.bind(mainMod .. " + ALT + " .. "D", hl.dsp.exec_cmd("~/.config/waybar/scripts
 hl.bind(mainMod .. " + " .. "slash", hl.dsp.exec_cmd("~/.config/waybar/scripts/traymenu.py keys"), { description = "Apps|This cheat sheet" })
 
 hl.bind("SUPER" .. " + " .. "B", hl.dsp.exec_cmd("cliphist list| wofi --dmenu --prompt Clipboard --width 620 --lines 9| cliphist decode| wl-copy"), { description = "Apps|Clipboard history" })
+
+-- ALT+TAB
+
+pcall(dofile, os.getenv("HOME") .. "/.config/hypr/switcher.lua")
 
 -- Move focus with mainMod + arrow keys
 
@@ -603,6 +619,7 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("~/.config/waybar/scripts/awake.py login")  -- the eye button's after-a-restart choice
     hl.exec_cmd("~/.config/waybar/scripts/wallpaper.py login")  -- the wallpaper timer, if it is on
     hl.exec_cmd("~/.config/waybar/scripts/tailscale.py watch")  -- when Tailscale devices come and go
+    hl.exec_cmd("~/.config/waybar/scripts/battery.py")  -- when it gets low
     hl.exec_cmd("~/.config/waybar/scripts/reminders.py")  -- ten minutes before calendar events
     hl.exec_cmd("~/.config/waybar/scripts/displays.py login")  -- the night light, if it is on
     hl.exec_cmd("wl-paste --type text --watch cliphist store")

@@ -79,7 +79,7 @@ Everything in the bar opens a tray that slides out from under it.
   </tr>
   <tr>
     <td align="center" width="50%"><img src="screenshots/cheatsheet.jpg" alt="Cheat sheet"><br><b>Cheat sheet</b><br><sub>every shortcut and your own notes, with search</sub></td>
-    <td align="center" width="50%"><img src="screenshots/tray-capture.jpg" alt="Capture"><br><b>Capture</b><br><sub>screenshots and screen recording</sub></td>
+    <td align="center" width="50%"><img src="screenshots/tray-capture.jpg" alt="Capture"><br><b>Capture</b><br><sub>screenshots, screen recording, and copying text or a colour off the screen</sub></td>
   </tr>
   <tr>
     <td align="center" width="50%"><img src="screenshots/launcher.jpg" alt="App launcher"><br><b>App launcher</b><br><sub>wofi</sub></td>
@@ -180,6 +180,9 @@ Copy the files from `~/.config-backup-<date>` back to your home folder. For the 
 | `SUPER+ALT+H` + arrow | Move the bar to that side of the screen (keep holding `H`) |
 | `SUPER+ALT+S` | Capture tray |
 | `SUPER+ALT+R` | Record the screen, or stop |
+| `SUPER+ALT+C` | Copy the text in an area of the screen |
+| `SUPER+ALT+P` | Copy a colour from the screen |
+| `ALT+TAB` | Switch workspaces, the last used first. Hold `ALT` for previews of them, `SHIFT` goes back |
 | `SUPER+1` to `0` | Go to a workspace (with `SHIFT`: move the window there) |
 | Three-finger swipe | Next or previous workspace: sideways, or up and down when the bar is at the left or right |
 

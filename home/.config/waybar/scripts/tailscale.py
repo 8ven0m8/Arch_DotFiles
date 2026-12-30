@@ -3,7 +3,8 @@
 
   tailscale.py icon      the state for the bar, as JSON
   tailscale.py toggle    connect or disconnect
-  tailscale.py watch     a notification when a device connects or disconnects (started by hyprland.lua)
+  tailscale.py watch     a notification when a device connects or disconnects, and the bar
+                         is told about changes (started by hyprland.lua)
 
 Tailscale takes changes only from root, or from the user that is set as its operator.
 """
@@ -84,9 +85,8 @@ def toggle():
     refresh_bar()
 
 
-def devices():
+def devices(s):
     """{id: (name, online)} of the other devices, or None while this one isn't connected."""
-    s = status()
     if s.get("BackendState") != "Running":
         return None
     return {key: (name_of(p), bool(p.get("Online"))) for key, p in (s.get("Peer") or {}).items()
@@ -99,9 +99,14 @@ def watch():
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
     except OSError:
         return  # already running
-    known, before, checked = None, None, time.time()
+    known, before, checked, shown = None, None, time.time(), None
     while True:
-        now = devices()
+        s = status()
+        look = s.get("BackendState"), bool(s.get("ExitNodeStatus"))
+        if look != shown:  # the bar hardly looks by itself
+            refresh_bar()
+            shown = look
+        now = devices(s)
         # After a pause (sleep, or being disconnected) start afresh, without old news.
         if now is None or time.time() - checked > 4 * CHECK_EVERY:
             known = before = None

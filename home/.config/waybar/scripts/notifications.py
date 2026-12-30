@@ -13,7 +13,7 @@ from gi.repository import Gio, GLib
 DATA = os.path.expanduser("~/.local/share/notification-icons")
 LOGO = os.path.expanduser("~/.config/waybar/icons/tailscale-symbolic.svg")
 # The names that my own scripts and hyprshot use
-OWN = {"calendar": "x-office-calendar-symbolic", "tailscale": LOGO, "capture": "camera-photo-symbolic",
+OWN = {"battery": "battery-caution-symbolic", "calendar": "x-office-calendar-symbolic", "tailscale": LOGO, "capture": "camera-photo-symbolic",
        "hyprshot": "camera-photo-symbolic", "webcam": "camera-web-symbolic",
        "wallpaper": "preferences-desktop-wallpaper-symbolic", "keep awake": "view-reveal-symbolic"}
 

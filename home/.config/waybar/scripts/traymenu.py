@@ -128,6 +128,15 @@ scale slider {
 .daycard.now { background-color: @second-background; border: 2px solid @focused; padding: 5px; }
 .daycard.now .weekname, .daycard.now .number { color: @focused; font-weight: bold; }
 image.logo { color: @focused2; }
+#behind { background-color: rgba(0, 0, 0, 0.62); }
+#space { background-color: @background; border: 2px solid alpha(@borders, 0.25); }
+#space #preview, #space #line { opacity: 0.75; }
+#space, #space #preview, #space #line, #space #number { transition: all 130ms ease-out; }
+#space.chosen { background-color: @second-background; }
+#space.chosen #preview, #space.chosen #line { opacity: 1; }
+#space #line { padding: 8px 10px; }
+#space #number { background-color: @second-background; color: @text; font-weight: bold; padding: 1px 8px; }
+#space.chosen #number { background-color: @focused; color: @background; }
 .song { font-weight: bold; color: @focused2; font-size: 16px; }
 button.source { padding: 0; }
 button.source label, button.source:disabled label { color: @borders; font-size: 12px; }
@@ -1182,7 +1191,6 @@ def show_media():
 
 def main():
     sys.modules["traymenu"] = sys.modules["__main__"]  # share this module with the panels
-    sys.dont_write_bytecode = True
     modes = ("wifi", "bluetooth", "audio", "battery", "clock", "system", "theme", "webcam",
              "awake", "wallpaper", "display", "keys", "capture", "tailscale", "notifications")
     if len(sys.argv) != 2 or sys.argv[1] not in modes:

@@ -6,6 +6,11 @@ hyprsunset
 hyprshot
 swappy
 wf-recorder
+hyprpicker
+tesseract
+tesseract-data-eng
+grim
+slurp
 xdg-desktop-portal-hyprland
 xdg-desktop-portal-gtk
 polkit-gnome
@@ -43,6 +48,7 @@ libpulse
 playerctl
 brightnessctl
 power-profiles-daemon
+upower
 wireguard-tools
 
 # Apps and tools

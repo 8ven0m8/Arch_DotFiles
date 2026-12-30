@@ -5,6 +5,8 @@
   capture.py record area|screen          start recording (wf-recorder)
   capture.py stop                        finish the recording
   capture.py toggle                      stop, or start recording the screen
+  capture.py text                        copy the text in an area (tesseract)
+  capture.py colour                      copy the colour of a spot (hyprpicker)
   capture.py icon                        the icon for the bar, as JSON
 
 Choices are kept in ~/.local/state/waybar-capture.json.
@@ -23,6 +25,7 @@ SETTINGS = HOME + "/.local/state/waybar-capture.json"
 NOW = RUN + "/waybar-recording.json"  # the recording that is going on
 PICTURES, VIDEOS = HOME + "/Pictures", HOME + "/Videos/Recordings"
 DEFAULTS = {"edit": False, "delay": 0, "sound": "none"}
+SURE = 45  # percent, for a word on a picture to count
 SOUNDS = ("none", "computer", "microphone")
 
 
@@ -50,7 +53,7 @@ def output(*command):
 
 
 def tell(title, text=""):
-    subprocess.run(["notify-send", "-a", "Capture", title, text], check=False)
+    subprocess.run(["notify-send", "-a", "Capture", "--", title, text], check=False)
 
 
 def refresh_bar():
@@ -158,6 +161,61 @@ def stop():
         os.kill(now["pid"], signal.SIGINT)  # it finishes the file; record() then reports it
 
 
+def copy(text):
+    subprocess.run(["wl-copy"], input=text.encode(), check=False)
+
+
+def words(table):
+    """The text from tesseract's table of words, without its wild guesses (the pointer, a border)."""
+    lines = {}
+    for row in table.splitlines()[1:]:
+        cells = row.split("\t")
+        if len(cells) == 12 and cells[11].strip() and float(cells[10]) >= SURE:
+            lines.setdefault(tuple(map(int, cells[2:5])), []).append(cells[11])
+    return "\n".join(" ".join(line) for _place, line in sorted(lines.items()))
+
+
+def text():
+    if not shutil.which("tesseract"):
+        tell("Copying text needs tesseract", "sudo pacman -S tesseract tesseract-data-eng")
+        return
+    area = output_area()
+    if not area:
+        return
+    time.sleep(0.1)  # until the selection is off the screen
+    picture = subprocess.run(["grim", "-g", area, "-"], capture_output=True).stdout
+    # Tesseract likes large dark letters on white.
+    light = subprocess.run(["magick", "-", "-colorspace", "Gray", "-format", "%[fx:mean]", "info:"],
+                           input=picture, capture_output=True, text=False).stdout
+    invert = ["-negate"] if light and float(light) < 0.5 else []
+    picture = subprocess.run(["magick", "-", "-colorspace", "Gray", *invert, "-normalize", "-resize", "200%",
+                              "-bordercolor", "white", "-border", "20", "png:-"],
+                             input=picture, capture_output=True).stdout
+    languages = [x for x in output("tesseract", "--list-langs").splitlines()[1:] if x != "osd"]
+    found = words(subprocess.run(["tesseract", "-", "-", "--psm", "6", "-l", "+".join(languages) or "eng", "tsv"],
+                                 input=picture, capture_output=True).stdout.decode(errors="replace"))
+    if not found:
+        tell("No text found", "Try a larger area")
+        return
+    copy(found)
+    short = " ".join(found.split())
+    tell("Text copied", short if len(short) < 90 else short[:87] + "…")
+
+
+def colour():
+    if not shutil.which("hyprpicker"):
+        tell("Picking a colour needs hyprpicker", "sudo pacman -S hyprpicker")
+        return
+    r = subprocess.run(["hyprpicker", "--no-fancy"], capture_output=True, text=True)
+    found = r.stdout.strip()
+    if not found.startswith("#"):
+        return  # cancelled
+    copy(found)
+    swatch = RUN + "/waybar-colour.png"
+    subprocess.run(["magick", "-size", "96x96", "xc:" + found, swatch], check=False)
+    subprocess.run(["notify-send", "-a", "Capture", "-i", swatch, found, "Colour copied"], check=False)
+
+
 def icon():
     now = recording()
     print(json.dumps({"text": "\U000f044a" if now else "\U000f0e51", "class": "recording" if now else ""}))
@@ -173,6 +231,10 @@ def main():
         stop() if recording() else record("screen")
     elif a == ["stop"]:
         stop()
+    elif a == ["text"]:
+        text()
+    elif a == ["colour"]:
+        colour()
     elif a == ["icon"]:
         icon()
     else:

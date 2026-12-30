@@ -59,6 +59,8 @@ class CapturePanel(KeyPanel):
         self.section("Screenshot")
         self.choices((("area", "\U000f019e  Area"), ("window", "\U000f05af  Window"), ("screen", "\U000f0379  Screen")),
                      None, lambda what: self.start("shot", what))
+        self.section("Copy from the screen")
+        self.choices((("text", "\U000f113d  Text"), ("colour", "\U000f020a  Colour")), None, self.start)
         if not d["now"]:
             self.section("Record")
             if d["can_record"]:
@@ -73,7 +75,7 @@ class CapturePanel(KeyPanel):
         self.choices(((0, "No"), (3, "3 s"), (5, "5 s"), (10, "10 s")), s["delay"], lambda v: self.put("delay", v))
         self.section("After a screenshot")
         self.choices(((False, "Just save"), (True, "Draw or blur")), s["edit"], lambda v: self.put("edit", v))
-        self.list.pack_start(key_hints(("Super+Alt+S", "open"), ("Super+Alt+R", "record or stop")), False, False, 0)
+        self.list.pack_start(key_hints(("Super+Alt+S", "open"), ("+R", "record or stop"), ("+C", "text"), ("+P", "colour")), False, False, 0)
 
     def put(self, key, value):
         s = capture.load()

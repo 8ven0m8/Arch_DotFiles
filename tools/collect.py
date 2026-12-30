@@ -21,6 +21,7 @@ COPY = """
 .config/hypr/hyprlock.conf
 .config/hypr/hypridle.conf
 .config/hypr/displays.lua
+.config/hypr/switcher.lua
 .config/hypr/lockscreen/frame.sh
 .config/hypr/lockscreen/make-frames.py
 .config/waybar/config

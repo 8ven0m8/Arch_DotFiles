@@ -8,7 +8,6 @@ import os
 import subprocess
 import threading
 import time
-import urllib.request
 from datetime import date
 
 from gi.repository import GLib, Gtk, Pango
@@ -46,6 +45,7 @@ def cached(place):
 
 
 def fetch(place):
+    import urllib.request  # slow to load, and mostly the cache is enough
     with urllib.request.urlopen(URL.format(*place), timeout=10) as r:
         got = json.load(r)
     data = {"place": list(place), "at": time.time(), "current": got["current"], "daily": got["daily"]}
@@ -99,6 +99,7 @@ class WeatherEvents(Gtk.Box):
             return True
 
         def job():
+            time.sleep(0.6)  # not while the panel is sliding in
             try:
                 data = fetch(place)
             except (OSError, ValueError, KeyError):

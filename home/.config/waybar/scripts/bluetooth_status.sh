@@ -2,7 +2,14 @@
 # bluetooth_status.sh          print the icon for the bar
 # bluetooth_status.sh toggle   turn Bluetooth on or off
 
-on() { rfkill list bluetooth | grep -q "Soft blocked: no"; }
+# Only shell built-ins, because the bar asks often
+on() {
+    local radio
+    for radio in /sys/class/rfkill/*; do
+        [ "$(< "$radio/type")" = bluetooth ] && [ "$(< "$radio/soft")" = 0 ] && return
+    done 2> /dev/null
+    return 1
+}
 
 if [ "$1" = toggle ]; then
     if on; then

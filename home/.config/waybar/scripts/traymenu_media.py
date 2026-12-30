@@ -90,6 +90,7 @@ class MediaCard(Gtk.Window):
         self.length = 0
         self.art_url = None
         self.art = self.backdrop = None
+        self.big = None         # the backdrop at the card's size: the record redraws it 15 times a second
         self.stream = None      # this player's sound stream: (index, channels, muted)
         self.dragging = False
         self.updating = False
@@ -432,6 +433,7 @@ class MediaCard(Gtk.Window):
         # Shrinking to a few pixels and stretching back is a cheap blur.
         self.backdrop = pixbuf and cover(pixbuf, 40, 20).scale_simple(
             10, 5, GdkPixbuf.InterpType.BILINEAR)
+        self.big = None
         self.vinyl.set_art(pixbuf)
         self.picture.queue_draw()
         self.frame.queue_draw()
@@ -443,8 +445,9 @@ class MediaCard(Gtk.Window):
         Gdk.cairo_set_source_rgba(cr, color)
         cr.paint()
         if self.backdrop:
-            big = self.backdrop.scale_simple(w, h, GdkPixbuf.InterpType.BILINEAR)
-            Gdk.cairo_set_source_pixbuf(cr, big, 0, 0)
+            if self.big is None or (self.big.get_width(), self.big.get_height()) != (w, h):
+                self.big = self.backdrop.scale_simple(w, h, GdkPixbuf.InterpType.BILINEAR)
+            Gdk.cairo_set_source_pixbuf(cr, self.big, 0, 0)
             cr.paint_with_alpha(0.32)
         Gdk.cairo_set_source_rgba(cr, ctx.lookup_color("frame")[1])
         cr.set_line_width(4)  # half of it falls outside, leaving 2px
