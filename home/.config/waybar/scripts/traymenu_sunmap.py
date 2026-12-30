@@ -10,7 +10,7 @@ from datetime import datetime, timedelta, timezone
 import cairo
 from gi.repository import GLib, Gtk
 
-from traymenu import label
+from traymenu import beside_bar, label
 from traymenu_weather import WeatherEvents
 
 CELL_W, CELL_H, FONT_SIZE = 4, 8, 8  # Iosevka is exactly half as wide as it is tall
@@ -191,7 +191,9 @@ class SunMapCard(Gtk.EventBox):
         self.zone = None
         self.connect("button-press-event", lambda *_: True)  # a click here must not close it
         card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, name="card")
-        card.set_margin_top(4)
+        beside_bar(card, 10)
+        card.set_margin_start(0)
+        card.set_margin_end(0)
         self.add(card)
         head = Gtk.Box()
         head.pack_start(label(SUN + "  Daylight now", "title", expand=True), True, True, 4)

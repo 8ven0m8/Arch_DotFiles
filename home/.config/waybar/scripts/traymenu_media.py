@@ -40,14 +40,17 @@ def clock(usec):
 
 
 def panel_size():
-    """(width with its border, height, right margin, top margin) of swaync's panel."""
+    """(width with its border, height, side margin, margin to the bar) of swaync's panel, and
+    whether it is on the left and at the bottom."""
     try:
         with open(SWAYNC_CONFIG, encoding="utf-8") as f:
             c = json.load(f)
     except (OSError, ValueError):
         c = {}
+    left, low = c.get("control-center-positionX") == "left", c.get("control-center-positionY") == "bottom"
     return (c.get("control-center-width", 380) + 4, c.get("control-center-height", 620),
-            c.get("control-center-margin-right", 10), c.get("control-center-margin-top", 4))
+            c.get("control-center-margin-left" if left else "control-center-margin-right", 10),
+            c.get("control-center-margin-bottom" if low else "control-center-margin-top", 4), left, low)
 
 
 def load_art(url):
@@ -97,10 +100,11 @@ class MediaCard(Gtk.Window):
         GtkLayerShell.init_for_window(self)
         GtkLayerShell.set_namespace(self, "waybar-media")
         GtkLayerShell.set_layer(self, GtkLayerShell.Layer.OVERLAY)  # above swaync's click catcher
-        GtkLayerShell.set_anchor(self, GtkLayerShell.Edge.TOP, True)
-        GtkLayerShell.set_anchor(self, GtkLayerShell.Edge.RIGHT, True)
-        width, self.full_height, right, self.gap = panel_size()
-        GtkLayerShell.set_margin(self, GtkLayerShell.Edge.RIGHT, right + width)
+        width, self.full_height, margin, self.gap, self.left, self.low = panel_size()
+        edge = GtkLayerShell.Edge.LEFT if self.left else GtkLayerShell.Edge.RIGHT
+        GtkLayerShell.set_anchor(self, GtkLayerShell.Edge.BOTTOM if self.low else GtkLayerShell.Edge.TOP, True)
+        GtkLayerShell.set_anchor(self, edge, True)
+        GtkLayerShell.set_margin(self, edge, margin + width)
         self.set_app_paintable(True)
         visual = self.get_screen().get_rgba_visual()
         if visual:
@@ -110,10 +114,12 @@ class MediaCard(Gtk.Window):
         # inside it, so it seems to come out from behind the panel.
         self.room = Gtk.Box()
         self.add(self.room)
-        self.revealer = Gtk.Revealer(halign=Gtk.Align.END, valign=Gtk.Align.START)
-        self.revealer.set_transition_type(Gtk.RevealerTransitionType.SLIDE_LEFT)
+        self.revealer = Gtk.Revealer(halign=Gtk.Align.START if self.left else Gtk.Align.END,
+                                     valign=Gtk.Align.END if self.low else Gtk.Align.START)
+        self.revealer.set_transition_type(Gtk.RevealerTransitionType.SLIDE_RIGHT if self.left
+                                          else Gtk.RevealerTransitionType.SLIDE_LEFT)
         self.revealer.set_transition_duration(SLIDE_MS)
-        self.room.pack_end(self.revealer, False, False, 0)
+        (self.room.pack_start if self.left else self.room.pack_end)(self.revealer, False, False, 0)
         self.connect("map", lambda *_: self.revealer.set_reveal_child(True))
         self.build()
 
@@ -250,8 +256,8 @@ class MediaCard(Gtk.Window):
         box.set_border_width(12)
         frame.add(box)
         self.frame = frame
-        frame.set_margin_top(self.gap)
-        frame.set_margin_end(GAP)
+        (frame.set_margin_bottom if self.low else frame.set_margin_top)(self.gap)
+        (frame.set_margin_start if self.left else frame.set_margin_end)(GAP)
         self.revealer.add(frame)
 
         top = Gtk.Box(spacing=12)

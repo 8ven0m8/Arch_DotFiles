@@ -1,10 +1,11 @@
 [{
-    "height": 40,
-    "spacing": 5, 
+    "include": ["~/.config/waybar/sides/now.json"],
+    "spacing": 0,
 
     "modules-left": [
         "group/Utilities",
-        "group/workspaces"
+        "group/workspaces",
+        "cffi/swipe"
     ],
     "modules-center": [
         "group/windows"
@@ -29,7 +30,7 @@
     },
 
     "group/Utilities":{
-        "orientation": "horizontal",
+        "orientation": "inherit",
         "modules":[
             "custom/openbracket",
             "custom/arch",
@@ -38,6 +39,7 @@
             "custom/vpn",
             "custom/webcam",
             "custom/capture",
+            "custom/tailscale",
             "custom/closebracket",
             "custom/openbracket",
             "custom/wallpaper",
@@ -57,6 +59,15 @@
         "on-click-right": "~/.config/waybar/scripts/capture.py toggle",
         "interval": 10,
         "signal": 12,
+        "tooltip": false
+    },
+    "custom/tailscale": {
+        "exec": "~/.config/waybar/scripts/tailscale.py icon",
+        "return-type": "json",
+        "on-click": "~/.config/waybar/scripts/traymenu.py tailscale",
+        "on-click-right": "~/.config/waybar/scripts/tailscale.py toggle",
+        "interval": 10,
+        "signal": 13,
         "tooltip": false
     },
     "custom/webcam": {
@@ -85,12 +96,15 @@
 
 
     "group/workspaces":{
-        "orientation": "horizontal",
+        "orientation": "inherit",
         "modules":[
             "custom/openbracket",
             "hyprland/workspaces",
             "custom/closebracket"
         ]
+    },
+    "cffi/swipe": {
+        "module_path": "~/.config/waybar/swipe/swipe.so"
     },
     "hyprland/workspaces": {
         "tooltip": false,
@@ -129,7 +143,7 @@
     },
 
     "group/windows": {
-        "orientation":"horizontal",
+        "orientation": "inherit",
         "modules":[
             "custom/openbracket#display",
             "hyprland/window",
@@ -146,8 +160,7 @@
         "tooltip": false,
         "on-click": "~/.config/waybar/scripts/traymenu.py display"
     },
-    "hyprland/window": {
-        "format": "{title}", 
+    "hyprland/window": { 
         "tooltip": false,
         "on-click": "~/.config/waybar/scripts/traymenu.py display",
         "max-length": 20,
@@ -163,7 +176,7 @@
 
 
     "group/cpuram": {
-        "orientation": "horizontal",
+        "orientation": "inherit",
         "modules": [
             "custom/openbracket",
             "cpu",
@@ -176,20 +189,18 @@
         ]
     },
     "cpu": {
-        "format": "  {usage}%",
         "tooltip": false,
         "interval": 2,
         "on-click": "~/.config/waybar/scripts/traymenu.py system"
     },
     "memory":{
-        "format": "  {}%",
         "tooltip": false,
         "interval": 2,
         "on-click": "~/.config/waybar/scripts/traymenu.py system"
     },
 
     "group/brightvol": {
-        "orientation": "horizontal",
+        "orientation": "inherit",
         "modules": [
             "custom/openbracket",
             "backlight",
@@ -201,9 +212,6 @@
     "wireplumber": {
         "tooltip": false,
         "scroll-step": 5,
-        "format": "{icon} {volume}%",
-        "format-bluetooth": "{icon} {volume}% 󰂯",
-        "format-bluetooth-muted": "󰝟 {icon} 󰂯",
         "format-muted": "󰝟",
         "format-icons": {
             "headphone": "󰋋",
@@ -224,7 +232,7 @@
     },
 
     "group/system": {
-        "orientation": "horizontal",
+        "orientation": "inherit",
         "modules": [
             "custom/openbracket",
             "clock",
@@ -255,10 +263,6 @@
             "warning": 30,
             "critical": 15
         },
-        "format": "{icon} {capacity}%",
-        "format-full": "{icon} {capacity}%",
-        "format-charging": " {capacity}%",
-        "format-plugged": "  {capacity}%",
         "format-icons": ["", "", "", "", ""],
         "on-click": "~/.config/waybar/scripts/traymenu.py battery",
         "on-click-right": "wlogout"
@@ -294,7 +298,6 @@
     "network": {
         "tooltip": false,
         "format-wifi": "{icon}",
-        "format-ethernet": "󰈀 LAN",
         "format-disconnected": "󰖪",
         "tooltip-format-wifi": "{essid} ({signalStrength}%)\n{ipaddr}",
         "on-click": "~/.config/waybar/scripts/traymenu.py wifi",
@@ -310,7 +313,7 @@
         "on-click-right": "~/.config/waybar/scripts/bluetooth_status.sh toggle"
     },
     "group/clock": {
-        "orientation": "horizontal",
+        "orientation": "inherit",
         "modules": [
             "custom/openbracket",
             "clock",

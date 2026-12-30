@@ -30,6 +30,13 @@ COPY = """
 .config/waybar/worldclocks.json
 .config/waybar/wallpaper.json
 .config/waybar/scripts
+.config/waybar/icons
+.config/waybar/sides
+.config/waybar/swipe/swipe.c
+.config/waybar/swipe/icons.c
+.config/waybar/swipe/bar.h
+.config/waybar/swipe/waybar_cffi_module.h
+.config/waybar/swipe/install.sh
 .config/waybar/themes
 .config/waybar/firefox-theme
 .config/waybar/vscodium-theme
@@ -52,6 +59,7 @@ COPY = """
 .config/gtk-4.0/settings.ini
 .config/Thunar/uca.xml
 .config/systemd/user/webcam.service
+.config/systemd/user/swaync.service.d/icons.conf
 .local/bin/archfetch
 .local/share/dbus-1/services/org.freedesktop.FileManager1.service
 """.split()
@@ -105,6 +113,9 @@ def arch_colors():
     spec.loader.exec_module(t)
     assert t.CONFIG.startswith(TARGET)
     t.LOGIN_INSTALLED = os.devnull  # not the real login screen
+    import barside
+    assert barside.CONFIG.startswith(TARGET)
+    barside.write("top")  # wherever my own bar is right now
     theme = dict(t.themes())["arch"]
     # This one is remade from each wallpaper, so a copy of Arch stands in for it.
     with open(t.THEMES + "/camouflage.css", "w", encoding="utf-8") as f:

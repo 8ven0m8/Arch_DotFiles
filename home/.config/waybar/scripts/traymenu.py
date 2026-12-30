@@ -1,5 +1,5 @@
 #!/usr/bin/python3
-"""Waybar dropdown panels.  Usage: traymenu.py wifi|bluetooth|audio|battery|clock|system|theme|webcam|awake|wallpaper|display|keys|capture|notifications
+"""Waybar dropdown panels.  Usage: traymenu.py wifi|bluetooth|audio|battery|clock|system|theme|webcam|awake|wallpaper|display|keys|capture|tailscale|notifications
 
 Running it again with the same argument closes the panel. Esc or a click
 outside also closes it. Only one panel is open at a time, and that includes
@@ -27,6 +27,8 @@ gi.require_version("Gdk", "3.0")
 gi.require_version("GtkLayerShell", "0.1")
 from gi.repository import Gdk, Gio, GLib, Gtk, GtkLayerShell, Pango  # noqa: E402
 
+import barside  # noqa: E402
+
 STYLE = os.path.expanduser("~/.config/waybar/style.css")
 PIDFILE = os.path.join(
     os.environ.get("XDG_RUNTIME_DIR", f"/run/user/{os.getuid()}"), "waybar-traymenu"
@@ -34,6 +36,7 @@ PIDFILE = os.path.join(
 
 MEDIA_PIDFILE = PIDFILE + "-media"
 SLIDE_MS = 180
+BAR = barside.side()  # the side of the screen where the bar is
 
 FALLBACK_COLORS = {
     "background": "rgba(44, 42, 36, 0.8)",
@@ -124,6 +127,7 @@ scale slider {
 .daycard.past label { color: alpha(@borders, 0.8); }
 .daycard.now { background-color: @second-background; border: 2px solid @focused; padding: 5px; }
 .daycard.now .weekname, .daycard.now .number { color: @focused; font-weight: bold; }
+image.logo { color: @focused2; }
 .song { font-weight: bold; color: @focused2; font-size: 16px; }
 button.source { padding: 0; }
 button.source label, button.source:disabled label { color: @borders; font-size: 12px; }
@@ -205,6 +209,14 @@ def key_hints(*pairs):
     return keys
 
 
+def beside_bar(card, ends):
+    """Leave 4px to the bar, and some room at the screen's edges."""
+    for name in ("top", "bottom", "start", "end"):
+        near = name == {"left": "start", "right": "end"}.get(BAR, BAR)
+        along = (name in ("start", "end")) == (BAR in ("top", "bottom"))
+        getattr(card, "set_margin_" + name)(4 if near else ends if along else 0)
+
+
 class Panel(Gtk.Window):
     title = ""
     settings_cmd = []
@@ -236,14 +248,15 @@ class Panel(Gtk.Window):
         shield = Gtk.EventBox(halign=Gtk.Align.END, valign=Gtk.Align.START)
         shield.connect("button-press-event", lambda *_: True)
         shield.add(card)
-        # The window starts at the bar's lower edge, so the card slides out from under it.
-        card.set_margin_top(4)
+        # The window starts at the bar's inner edge, so the card slides out from under it.
         edge = {"left": Gtk.Align.START, "center": Gtk.Align.CENTER}.get(self.side, Gtk.Align.END)
-        card.set_margin_start(10)
-        card.set_margin_end(10)
+        beside_bar(card, 10)
+        across, down, slide = {
+            "top": (edge, Gtk.Align.START, "SLIDE_DOWN"), "bottom": (edge, Gtk.Align.END, "SLIDE_UP"),
+            "left": (Gtk.Align.START, edge, "SLIDE_RIGHT"), "right": (Gtk.Align.END, edge, "SLIDE_LEFT")}[BAR]
         self.closing = False
-        self.revealer = Gtk.Revealer(halign=edge, valign=Gtk.Align.START)
-        self.revealer.set_transition_type(Gtk.RevealerTransitionType.SLIDE_DOWN)
+        self.revealer = Gtk.Revealer(halign=across, valign=down)
+        self.revealer.set_transition_type(getattr(Gtk.RevealerTransitionType, slide))
         self.revealer.set_transition_duration(SLIDE_MS)
         self.revealer.add(shield)
         self.add(self.revealer)
@@ -1161,7 +1174,7 @@ def main():
     sys.modules["traymenu"] = sys.modules["__main__"]  # share this module with the panels
     sys.dont_write_bytecode = True
     modes = ("wifi", "bluetooth", "audio", "battery", "clock", "system", "theme", "webcam",
-             "awake", "wallpaper", "display", "keys", "capture", "notifications")
+             "awake", "wallpaper", "display", "keys", "capture", "tailscale", "notifications")
     if len(sys.argv) != 2 or sys.argv[1] not in modes:
         sys.exit("usage: traymenu.py " + "|".join(modes))
     mode = sys.argv[1]
@@ -1197,6 +1210,8 @@ def main():
         from traymenu_display import DisplayPanel as cls
     elif mode == "capture":
         from traymenu_capture import CapturePanel as cls
+    elif mode == "tailscale":
+        from traymenu_tailscale import TailscalePanel as cls
     elif mode == "keys":
         from traymenu_keys import KeysPanel as cls
     else:

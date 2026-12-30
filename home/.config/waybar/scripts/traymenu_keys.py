@@ -26,6 +26,7 @@ KEYS = {"slash": "/", "mouse:272": "left drag", "mouse:273": "right drag", "mous
         "XF86AudioPause": "Pause"}
 ORDER = ("Apps", "Windows", "Workspaces", "Screenshots", "Look", "System", "Media keys", "Other")
 BAR = [("Arch logo", "App launcher"), ("Eye", "Keep awake on or off"), ("Webcam", "On or off"), ("Capture", "Record or stop"),
+       ("Tailscale", "Connect or disconnect"),
        ("Wallpaper name", "Next picture"), ("Sound", "Mute"), ("Clock", "12 or 24 hours"),
        ("Bluetooth", "On or off"), ("Battery", "Power menu"), ("Bell", "Do not disturb")]
 

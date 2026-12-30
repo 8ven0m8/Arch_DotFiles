@@ -2,8 +2,9 @@ mode=drun
 prompt=Search apps
 term=kitty
 
-# A slim list under the middle of the bar that shrinks while you type
+# A slim list beside the middle of the bar that shrinks while you type (barside.py sets the place)
 location=top
+xoffset=0
 yoffset=4
 width=420
 lines=7

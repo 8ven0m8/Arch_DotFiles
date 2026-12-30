@@ -10,6 +10,7 @@
 #   ./install.sh --login         the login screen (SDDM)
 #   ./install.sh --firefox       let Firefox follow the theme
 #   ./install.sh --vscodium      let VSCodium follow the theme
+#   ./install.sh --swipe         app icons for workspaces, and a highlight that follows a three-finger swipe
 #   ./install.sh --wallpapers    download all the wallpapers
 set -euo pipefail
 
@@ -74,6 +75,7 @@ config() {
     [ $saved = 0 ] || echo "Your old files are in $backup"
 
     sed -i "s|__HOME__|$HOME|g" "$HOME/.config/waybar/wallpaper.json"
+    sed -i "s|\"~/.config/waybar/swipe|\"$HOME/.config/waybar/swipe|" "$HOME/.config/waybar/config"
     mkdir -p "$HOME/.config/backgrounds"
 
     # The brightness slider in the notification panel needs the screen's own name
@@ -147,13 +149,18 @@ vscodium() {
     echo "Now choose the colour theme called Desktop in VSCodium (Ctrl+K Ctrl+T)."
 }
 
+swipe() {
+    say "Workspace swipe"
+    "$HOME/.config/waybar/swipe/install.sh"
+}
+
 wallpapers() {
     say "Downloading the wallpapers"
     "$here/wallpapers.py" || warn "Some are missing. Run ./wallpapers.py again to retry."
 }
 
 case "${1:-}" in
-    --packages | --config | --login | --firefox | --vscodium | --wallpapers) "${1#--}"; exit ;;
+    --packages | --config | --login | --firefox | --vscodium | --swipe | --wallpapers) "${1#--}"; exit ;;
     --yes) yes=1 ;;
     "") ;;
     *) sed -n '2,/^set/{/^#/s/^# \{0,1\}//p}' "$0"; exit 1 ;;
@@ -167,6 +174,11 @@ if [ -z "${yes:-}" ]; then
     ! ask "Use the matching login screen (SDDM)?" || login
     ! ask "Let Firefox follow the theme?" || firefox
     ! ask "Let VSCodium follow the theme?" || vscodium
+    if ask "Let the workspace highlight follow a three-finger swipe (needs to read the touchpad)?"; then
+        swipe
+    else
+        "$HOME/.config/waybar/swipe/install.sh" --build  # the app icons work without it
+    fi
     ! ask "Download the wallpapers (about 900 MB)?" || wallpapers
 fi
 say "Done. Log out, choose Hyprland on the login screen, and press SUPER+W for a wallpaper."

@@ -324,8 +324,28 @@ hl.config({
 
 -- See https://wiki.hypr.land/Configuring/Gestures
 
--- TODO: manual review: gesture = 3, "horizontal", "workspace"
-hl.gesture({ fingers = 3, direction = "horizontal", action = "workspace" })
+-- The workspaces are side by side, and three fingers swipe left and right between them. With
+-- the bar at the left or right of the screen they are above each other instead, and the swipe
+-- goes up and down. barside.py calls this again when it moves the bar.
+local swipe_direction = nil
+
+function workspaces_follow_bar()
+    local file, upright = io.open(os.getenv("HOME") .. "/.config/waybar/sides/now.json"), false
+    if file then
+        local side = file:read("a"):match('"position": "(%a+)"')
+        upright = side == "left" or side == "right"
+        file:close()
+    end
+    hl.animation({ leaf = "workspaces", enabled = true, speed = 8, bezier = "default", style = upright and "slidevert" or "slide" })
+    local direction = upright and "vertical" or "horizontal"
+    if direction ~= swipe_direction then
+        if swipe_direction then hl.gesture({ fingers = 3, direction = swipe_direction, action = "unset" }) end
+        hl.gesture({ fingers = 3, direction = direction, action = "workspace" })
+        swipe_direction = direction
+    end
+end
+
+workspaces_follow_bar()
 
 -- Example per-device config
 
@@ -391,6 +411,29 @@ hl.bind(mainMod .. " + ALT + " .. "T", hl.dsp.exec_cmd("~/.config/waybar/scripts
 hl.bind(mainMod .. " + ALT + " .. "S", hl.dsp.exec_cmd("~/.config/waybar/scripts/traymenu.py capture"), { description = "Screenshots|Capture tray" })
 
 hl.bind(mainMod .. " + ALT + " .. "R", hl.dsp.exec_cmd("~/.config/waybar/scripts/capture.py toggle"), { description = "Screenshots|Record the screen, or stop" })
+
+-- SUPER+ALT+H hides or shows the bar. It waits until H is let go, because holding it and
+-- pressing an arrow moves the bar to that side instead.
+local bar_moved, h_timer = false, nil
+
+hl.bind(mainMod .. " + ALT + " .. "H", function()
+    bar_moved = false
+    if h_timer then h_timer:set_enabled(false) end
+    h_timer = hl.timer(function()
+        if hl.is_key_down("h") then return end
+        h_timer:set_enabled(false)
+        if not bar_moved then hl.exec_cmd("pkill -USR1 -x waybar") end
+    end, { timeout = 30, type = "repeat" })
+end, { description = "Look|Hide or show the bar" })
+
+for arrow, side in pairs({ left = "left", right = "right", up = "top", down = "bottom" }) do
+    hl.bind(mainMod .. " + ALT + " .. arrow, function()
+        if hl.is_key_down("h") then
+            bar_moved = true
+            hl.exec_cmd("~/.config/waybar/scripts/barside.py " .. side)
+        end
+    end, { description = "Look|Move the bar there, while holding H" })
+end
 
 hl.bind(mainMod .. " + ALT + " .. "D", hl.dsp.exec_cmd("~/.config/waybar/scripts/traymenu.py display"), { description = "Look|Display tray" })
 
@@ -555,10 +598,11 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("dbus-update-activation-environment --all")
     hl.exec_cmd("gnome-keyring-daemon --start --components=secrets")
     hl.exec_cmd("waybar")
-    hl.exec_cmd("swaync")
+    hl.exec_cmd("~/.config/waybar/scripts/notifications.py")  -- swaync, with an icon for every app
     hl.exec_cmd("hypridle")
     hl.exec_cmd("~/.config/waybar/scripts/awake.py login")  -- the eye button's after-a-restart choice
     hl.exec_cmd("~/.config/waybar/scripts/wallpaper.py login")  -- the wallpaper timer, if it is on
+    hl.exec_cmd("~/.config/waybar/scripts/tailscale.py watch")  -- when Tailscale devices come and go
     hl.exec_cmd("~/.config/waybar/scripts/reminders.py")  -- ten minutes before calendar events
     hl.exec_cmd("~/.config/waybar/scripts/displays.py login")  -- the night light, if it is on
     hl.exec_cmd("wl-paste --type text --watch cliphist store")

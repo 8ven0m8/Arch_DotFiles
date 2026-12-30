@@ -12,7 +12,7 @@ from gi.repository import Gdk, GdkPixbuf, GLib, Gtk
 
 import themes
 import wallpaper
-from traymenu import SLIDE_MS, KeyPanel, button, control_lines, key_hints, label, load_css
+from traymenu import BAR, SLIDE_MS, KeyPanel, beside_bar, button, control_lines, key_hints, label, load_css
 
 COLUMNS, ROWS = 4, 4  # of the pictures on show; more can be scrolled to
 THUMB = (132, 78)
@@ -49,19 +49,25 @@ class WallpaperPanel(KeyPanel):
     # --- the card with pictures and controls, right of the folders ----------
     def add_side(self):
         self.side_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, name="card")
-        shield = Gtk.EventBox(valign=Gtk.Align.START)
+        first = BAR == "right"  # then this card is left of the folders
+        down = self.revealer.get_valign()
+        shield = Gtk.EventBox(valign=down)
         shield.connect("button-press-event", lambda *_: True)  # a click outside closes the panel
         shield.add(self.side_box)
-        self.side_box.set_margin_top(4)
-        self.side_revealer = Gtk.Revealer(valign=Gtk.Align.START)
-        self.side_revealer.set_transition_type(Gtk.RevealerTransitionType.SLIDE_RIGHT)
+        beside_bar(self.side_box, 10)
+        self.side_box.set_margin_start(0)
+        self.side_box.set_margin_end(0)
+        self.side_revealer = Gtk.Revealer(valign=down)
+        self.side_revealer.set_transition_type(
+            Gtk.RevealerTransitionType.SLIDE_LEFT if first else Gtk.RevealerTransitionType.SLIDE_RIGHT)
         self.side_revealer.set_transition_duration(SIDE_SLIDE_MS)
         self.side_revealer.add(shield)
         self.remove(self.revealer)
-        both = Gtk.Box(halign=Gtk.Align.START, valign=Gtk.Align.START)
-        both.pack_start(self.revealer, False, False, 0)
-        both.pack_start(self.side_revealer, False, False, 0)
-        self.revealer.get_child().get_child().set_margin_end(6)
+        both = Gtk.Box(halign=self.revealer.get_halign(), valign=down)
+        for w in (self.side_revealer, self.revealer) if first else (self.revealer, self.side_revealer):
+            both.pack_start(w, False, False, 0)
+        card = self.revealer.get_child().get_child()
+        (card.set_margin_start if first else card.set_margin_end)(6)
         self.add(both)
         self.revealer.connect("notify::child-revealed", self.show_side)
 
@@ -94,6 +100,7 @@ class WallpaperPanel(KeyPanel):
         self.focus(shown[0] if shown else lines[0][0])
 
     def leave(self, card, dx):
+        dx = -dx if BAR == "right" else dx
         if dx > 0 and card == 0:
             self.focus_picture()
         elif dx < 0 and card == 1:

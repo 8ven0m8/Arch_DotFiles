@@ -23,6 +23,12 @@ python-gobject
 python-cairo
 gtk3
 gtk-layer-shell
+
+# To build the workspace icons and swipe (waybar/swipe)
+gcc
+json-glib
+pkgconf
+libinput
 libnm
 libnotify
 

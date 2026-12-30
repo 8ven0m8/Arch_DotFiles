@@ -1,0 +1,26 @@
+{
+    "height": 40,
+    "cpu": {
+        "format": "<span letter_spacing='5120'> </span>{usage}%"
+    },
+    "memory": {
+        "format": "<span letter_spacing='5120'> </span>{}%"
+    },
+    "hyprland/window": {
+        "format": "{title}"
+    },
+    "wireplumber": {
+        "format": "{icon} {volume}%",
+        "format-bluetooth": "{icon} {volume}% 󰂯",
+        "format-bluetooth-muted": "󰝟 {icon} 󰂯"
+    },
+    "battery": {
+        "format": "{icon}<span letter_spacing='5120'> </span>{capacity}%",
+        "format-full": "{icon}<span letter_spacing='5120'> </span>{capacity}%",
+        "format-charging": " {capacity}%",
+        "format-plugged": " {capacity}%"
+    },
+    "network": {
+        "format-ethernet": "󰈀 LAN"
+    }
+}

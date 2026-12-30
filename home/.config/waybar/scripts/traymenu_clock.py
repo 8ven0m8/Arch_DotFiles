@@ -9,7 +9,7 @@ from zoneinfo import ZoneInfo
 from gi.repository import Gdk, Gio, GLib, Gtk
 
 import clock_format
-from traymenu import SLIDE_MS, LivePanel, button, label
+from traymenu import BAR, SLIDE_MS, LivePanel, button, label
 from traymenu_sunmap import SunMapCard
 
 SAVED = os.path.expanduser("~/.config/waybar/worldclocks.json")
@@ -129,15 +129,18 @@ class ClockPanel(LivePanel):
     def add_map(self):
         self.sunmap = SunMapCard(clock_text, self.open_app)
         self.map_revealer = Gtk.Revealer()  # as tall as the panel beside it
-        self.map_revealer.set_transition_type(Gtk.RevealerTransitionType.SLIDE_LEFT)
+        after = BAR == "left"  # then the map is on the other side of the panel
+        self.map_revealer.set_transition_type(
+            Gtk.RevealerTransitionType.SLIDE_RIGHT if after else Gtk.RevealerTransitionType.SLIDE_LEFT)
         self.map_revealer.set_transition_duration(MAP_SLIDE_MS)
         self.map_revealer.add(self.sunmap)
         # Side by side, so the map slides out from the panel's edge.
         self.remove(self.revealer)
-        both = Gtk.Box(halign=Gtk.Align.END, valign=Gtk.Align.START)
-        both.pack_start(self.map_revealer, False, False, 0)
-        both.pack_start(self.revealer, False, False, 0)
-        self.revealer.get_child().get_child().set_margin_start(6)
+        both = Gtk.Box(halign=self.revealer.get_halign(), valign=self.revealer.get_valign())
+        for w in (self.revealer, self.map_revealer) if after else (self.map_revealer, self.revealer):
+            both.pack_start(w, False, False, 0)
+        card = self.revealer.get_child().get_child()
+        (card.set_margin_end if after else card.set_margin_start)(6)
         self.add(both)
         self.connect("map", lambda *_: self.sunmap.map.prepare(self.get_window()))
         self.revealer.connect("notify::child-revealed", self.show_map)

@@ -18,10 +18,46 @@
   font-size: 15px;
 }
 
+/* Spacing: every item has 4px on each side. With the room inside the letters that makes
+   about 11px between any two things. Icons are wider than a letter and stick out to the
+   right, so the ones listed below get more on that side. */
 #custom-openbracket,
-#custom-closebracket {
-  margin: 0 5px;
+#custom-closebracket,
+#custom-split,
+#custom-arch,
+#custom-eye,
+#custom-webcam,
+#custom-capture,
+#custom-wallpaper,
+#window,
+#cpu,
+#memory,
+#wireplumber,
+#backlight,
+#clock,
+#network,
+#custom-bluetooth,
+#custom-clipboard,
+#battery,
+#custom-swaync {
+  padding: 0 4px;
 }
+
+#custom-arch,
+#custom-webcam,
+#custom-capture,
+#network {
+  padding-right: 12px;
+}
+
+#custom-eye {
+  padding-right: 9px;
+}
+
+#custom-bluetooth {
+  padding-right: 7px;
+}
+
 
 /* idk what all this does */
 window#waybar {
@@ -43,21 +79,21 @@ window#waybar.empty #window {
 /* configuring the modules */
 .modules-left {
   margin: 3px 0 3px 10px;
-  padding: 0 0 0 7px;
+  padding: 0 4px;
   background-color: @background;
   border: 2px solid @frame;
 }
 
 .modules-center {
-  margin: 3px 0 3px 0;
-  padding: 0;
+  margin: 3px 0;
+  padding: 0 4px;
   background-color: @background;
   border: 2px solid @frame;
 }
 
 .modules-right {
   margin: 3px 10px 3px 0;
-  padding: 0 10px 0 10px;
+  padding: 0 4px;
   background-color: @background;
   border: 2px solid @frame;
 }
@@ -72,15 +108,6 @@ button {
 /* left island */
 
 /* menu pannel */
-#custom-arch,
-#custom-powerprofile,
-#custom-themeswitcher {
-  padding-right: 10px;
-  padding-left: 5px;
-  font-size: 15px;
-  border-radius: 8px;
-}
-
 #custom-arch:hover {
   color: @color1;
 }
@@ -94,12 +121,46 @@ button {
 }
 
 /* workspace pannel */
+/* Changing workspace: the highlight flows out of the old number towards the new one, and the
+   numbers it passes light up.
+   A button's highlight is two pictures, the line and the fill, with no width while it is not
+   active. They are held to the side where the active workspace is, so they grow from there
+   and shrink back towards it. */
 #workspaces button {
   min-width: 0;
-  padding: 0 8px 0 8px;
-  background-color: transparent;
+  padding: 0 4px;
   color: @text;
   border-radius: 0;
+  background-color: transparent;
+  background-image: linear-gradient(@focused2, @focused2), linear-gradient(@second-background, @second-background);
+  background-repeat: no-repeat;
+  background-size: 0% 2px, 0% 100%;
+  background-position: 100% 100%, 100% 100%; /* the active one is to the right */
+  transition: background-size 240ms cubic-bezier(0.3, 0, 0.2, 1), background-position 0ms, background-color 150ms;
+  animation: passed-right 600ms ease-out;
+}
+
+#workspaces button.active ~ button {
+  background-position: 0% 100%, 0% 100%; /* the active one is to the left */
+  animation-name: passed-left;
+}
+
+/* swipe/icons.c draws the icon of the app used last over the number, and gives the button the
+   class app. Every number has room for one, so the bar keeps its size. */
+#workspaces button label {
+  min-width: 20px;
+  min-height: 19px;
+}
+
+#workspaces button.app label {
+  opacity: 0.8;
+  transition: opacity 240ms cubic-bezier(0.3, 0, 0.2, 1);
+}
+
+#workspaces button.app.active label,
+#workspaces button.app.landing label,
+#workspaces button.app:hover label {
+  opacity: 1;
 }
 
 #workspaces button:hover {
@@ -108,7 +169,32 @@ button {
 
 #workspaces button.active {
   color: @focused2;
-  background-color: @second-background;
+  background-size: 100% 2px, 100% 100%;
+  /* The same time and curve as above, so the two parts move as one box. The side only
+     changes once it is full. */
+  transition: background-size 240ms cubic-bezier(0.3, 0, 0.2, 1), background-position 1ms 450ms, color 300ms;
+  animation: none;
+}
+
+/* During a three-finger swipe, swipe/swipe.c draws the highlight on its way instead. The
+   number that letting go would switch to is the landing one. */
+#workspaces.swiping button {
+  background-image: none;
+}
+
+#workspaces.swiping button.landing {
+  color: @focused2;
+}
+
+/* The same thing twice: an animation starts when its name changes. */
+@keyframes passed-right {
+  from { color: @focused2; }
+  to { color: @text; }
+}
+
+@keyframes passed-left {
+  from { color: @focused2; }
+  to { color: @text; }
 }
 
 #workspaces button.urgent {
@@ -142,30 +228,15 @@ button {
 /* center module: it opens the display tray, so its edges are part of the buttons */
 #custom-openbracket.display {
   margin: 0;
-  padding: 0 5px 0 15px;
+  padding: 0 4px;
 }
 
 #custom-closebracket.display {
   margin: 0;
-  padding: 0 15px 0 5px;
-}
-
-#window {
-  padding: 0 5px;
+  padding: 0 4px;
 }
 
 /* Right Island */
-
-/* module general styles */
-#clock,
-#battery,
-#cpu,
-#memory,
-#custom-clipboard,
-#custom-bluetooth,
-#network {
-  padding: 0 10px;
-}
 
 #clock:hover,
 #battery:hover,
@@ -175,6 +246,7 @@ button {
 #network:hover,
 #custom-eye:hover,
 #custom-capture:hover,
+#custom-tailscale:hover,
 #custom-wallpaper:hover,
 #custom-swaync:hover,
 #backlight:hover,
@@ -182,15 +254,27 @@ button {
   color: @color1;
 }
 
-#custom-eye {
-  padding: 0 10px 0 0;
-}
-
-#custom-capture {
-  padding: 0 6px 0 10px;
-}
-
 #custom-capture.recording {
+  padding-right: 7px; /* the dot is narrower */
+  color: @urgent;
+}
+
+/* The logo is a picture that takes the text colour. */
+#custom-tailscale {
+  min-width: 14px;
+  margin: 0 4px;
+  background: -gtk-recolor(url("icons/tailscale-symbolic.svg")) center / 14px no-repeat;
+}
+
+#custom-tailscale.off {
+  background-image: -gtk-recolor(url("icons/tailscale-off-symbolic.svg"));
+}
+
+#custom-tailscale.exit {
+  color: @focused;
+}
+
+#custom-tailscale.attention {
   color: @urgent;
 }
 
@@ -198,16 +282,10 @@ button {
   padding: 0 8px 0 4px;
 }
 
-/* Remaining Modules */
-#backlight,
-#wireplumber {
-  padding: 0 5px;
-}
-
 /* a ring around the icon: equal width and height, so it stays a circle */
 #wireplumber.muted {
   min-width: 16px;
-  margin: 3px 5px;
+  margin: 3px 6px;
   padding: 0 4px 0 0; /* the icon is drawn a little right of centre */
   border: 2px solid @focused2; /* same colour as the charging pill */
   border-radius: 50%;
@@ -215,7 +293,7 @@ button {
 }
 
 #custom-swaync {
-  padding: 0 10px 0 5px;
+  padding-right: 11px;
   font-size: 16px;
   /* same scale as other icons */
   color: @text;
@@ -224,7 +302,7 @@ button {
 #battery.charging,
 #battery.plugged {
   /* a ring like the muted icon's, stretched around the text */
-  margin: 3px 5px;
+  margin: 3px 7px 3px 4px;
   padding: 0 9px;
   border: 2px solid @focused2;
   border-radius: 14px;
@@ -250,3 +328,56 @@ button {
     font-weight: bold;
 }
 
+
+/* ---- The bar at the bottom: the line under a workspace is on the inner side, so on top ---- */
+window#waybar.bottom #workspaces button { background-position: 100% 0%, 100% 100%; }
+window#waybar.bottom #workspaces button.active ~ button { background-position: 0% 0%, 0% 100%; }
+
+
+/* ---- The bar at the left or right: the same things from top to bottom ---- */
+window#waybar.left .modules-left, window#waybar.right .modules-left { margin: 10px 3px 0 3px; padding: 4px 0; }
+window#waybar.left .modules-center, window#waybar.right .modules-center { margin: 0 3px; padding: 4px 0; }
+window#waybar.left .modules-right, window#waybar.right .modules-right { margin: 0 3px 10px 3px; padding: 4px 0; }
+
+window#waybar.left #custom-openbracket, window#waybar.right #custom-openbracket,
+window#waybar.left #custom-closebracket, window#waybar.right #custom-closebracket,
+window#waybar.left #custom-split, window#waybar.right #custom-split,
+window#waybar.left #window, window#waybar.right #window,
+window#waybar.left #cpu, window#waybar.right #cpu,
+window#waybar.left #memory, window#waybar.right #memory,
+window#waybar.left #wireplumber, window#waybar.right #wireplumber,
+window#waybar.left #clock, window#waybar.right #clock,
+window#waybar.left #battery, window#waybar.right #battery { padding: 2px 0; }
+
+/* Icons stick out to the right of their space, so these put them in the middle. */
+window#waybar.left #network, window#waybar.right #network { padding: 2px 7px 2px 0; }
+
+/* Waybar keeps its custom modules at the left, so these are pushed there. */
+window#waybar.left #custom-arch, window#waybar.right #custom-arch,
+window#waybar.left #custom-eye, window#waybar.right #custom-eye,
+window#waybar.left #custom-webcam, window#waybar.right #custom-webcam,
+window#waybar.left #custom-capture, window#waybar.right #custom-capture,
+window#waybar.left #custom-wallpaper, window#waybar.right #custom-wallpaper,
+window#waybar.left #custom-swaync, window#waybar.right #custom-swaync { padding: 2px 0 2px 15px; }
+
+window#waybar.left #custom-bluetooth, window#waybar.right #custom-bluetooth { padding: 2px 0 2px 18px; }
+
+window#waybar.left #custom-tailscale, window#waybar.right #custom-tailscale { min-height: 14px; margin: 5px 15px; }
+
+window#waybar.left #wireplumber.muted, window#waybar.right #wireplumber.muted {
+  min-height: 16px;
+  margin: 3px 10px;
+  padding: 2px 4px 2px 0;
+}
+
+window#waybar.left #battery.charging, window#waybar.right #battery.charging,
+window#waybar.left #battery.plugged, window#waybar.right #battery.plugged { margin: 3px 2px; padding: 3px 0; }
+
+/* The line is on the inner side here too: right of the numbers on the left bar, and the other
+   way round. The highlight grows up and down instead. */
+window#waybar.left #workspaces button, window#waybar.right #workspaces button { min-height: 0; padding: 1px 0; background-size: 2px 0%, 100% 0%; }
+window#waybar.left #workspaces button.active, window#waybar.right #workspaces button.active { background-size: 2px 100%, 100% 100%; }
+window#waybar.left #workspaces button { background-position: 100% 100%, 100% 100%; }
+window#waybar.left #workspaces button.active ~ button { background-position: 100% 0%, 100% 0%; }
+window#waybar.right #workspaces button { background-position: 0% 100%, 0% 100%; }
+window#waybar.right #workspaces button.active ~ button { background-position: 0% 0%, 0% 0%; }

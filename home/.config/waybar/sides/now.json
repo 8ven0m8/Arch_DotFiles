@@ -1,0 +1,6 @@
+{
+    "position": "top",
+    "include": [
+        "~/.config/waybar/sides/horizontal.json"
+    ]
+}

@@ -166,6 +166,6 @@ if __name__ == "__main__":
         if error:
             subprocess.run(["notify-send", "-a", "Webcam", "Webcam", error], check=False)
     elif command == "icon":
-        print(" \U000f0100 " if is_on() else " \U000f05df ")
+        print("\U000f0100" if is_on() else "\U000f05df")
     else:
         sys.exit(__doc__)

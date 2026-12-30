@@ -70,7 +70,7 @@ Everything in the bar opens a tray that slides out from under it.
   </tr>
 </table>
 
-There are also trays for Wi-Fi, Bluetooth, sound, battery, CPU and memory, and the webcam.
+There are also trays for Tailscale, Wi-Fi, Bluetooth, sound, battery, CPU and memory, and the webcam.
 
 ## Requirements
 
@@ -111,6 +111,7 @@ You can also run one part at a time:
 ./install.sh --login        # the SDDM login screen
 ./install.sh --firefox      # start Firefox once first
 ./install.sh --vscodium
+./install.sh --swipe        # app icons for workspaces, and a highlight that follows a three-finger swipe
 ./wallpapers.py Ocean       # only one wallpaper folder
 ```
 
@@ -150,13 +151,15 @@ Copy the files from `~/.config-backup-<date>` back to your home folder. For the 
 | `SUPER+ALT+W` | Wallpaper tray |
 | `SUPER+ALT+T` | Theme tray |
 | `SUPER+ALT+D` | Display tray |
+| `SUPER+ALT+H` | Hide or show the bar |
+| `SUPER+ALT+H` + arrow | Move the bar to that side of the screen (keep holding `H`). At the left or right, workspaces slide and swipe up and down |
 | `SUPER+ALT+S` | Capture tray |
 | `SUPER+ALT+R` | Record the screen, or stop |
 | `SUPER+1` to `0` | Go to a workspace (with `SHIFT`: move the window there) |
 
 The wallpaper, theme and display trays work with the arrow keys, `Enter` and `Esc`.
 
-**Right-click on the bar:** the clock switches between 12 and 24 hours, the bell toggles do not disturb, Bluetooth and the webcam turn on or off, the sound icon mutes, the wallpaper name shows the next picture, and the Arch logo opens the launcher.
+**Right-click on the bar:** the clock switches between 12 and 24 hours, the bell toggles do not disturb, Bluetooth, Tailscale and the webcam turn on or off, the sound icon mutes, the wallpaper name shows the next picture, and the Arch logo opens the launcher.
 
 ## Make it yours
 
@@ -169,6 +172,8 @@ The wallpaper, theme and display trays work with the arrow keys, `Enter` and `Es
 ## Good to know
 
 - It was made on a Dell XPS 13 Plus (9320). The webcam tray is for laptops whose camera needs libcamera, and the charge limit in the battery tray needs a driver that supports it. The rest isn't tied to that laptop.
+- `notifications.py` starts swaync and gives it an icon for every installed app. Newly installed apps are picked up at the next login.
+- Workspaces show the icon of the app used last in them, with a count if there are more windows, and the highlight follows a three-finger swipe. Both come from a small Waybar module in `~/.config/waybar/swipe`; without it there are plain numbers. `install.sh --build` there makes only the icons work. The swipe reads the touchpad, so its installer adds a udev rule that lets your user do that (`install.sh --undo` there takes it back).
 - Firefox's new tab page shows the wallpaper that was up when Firefox started.
 - A big Firefox update can rename the colours that `firefox-theme/userChrome.css` uses.
 

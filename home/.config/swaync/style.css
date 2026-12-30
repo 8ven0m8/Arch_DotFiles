@@ -11,6 +11,7 @@
 
 :root {
   --notification-icon-size: 40px;
+  --notification-app-icon-size: 18px; /* in the corner of a picture */
   --notification-group-icon-size: 18px;
   --border-radius: 0px;
   --font-size-body: 14px;
@@ -87,7 +88,7 @@ button:hover label { color: @color1; }
 .control-center .control-center-list .notification .notification-default-action:hover {
   background: alpha(@focused2, 0.12);
 }
-.notification-content .image { border-radius: 0; margin: 0 8px 0 0; }
+.notification-content .image { border-radius: 0; margin: 0 10px 0 2px; color: @focused2; }
 .notification-content .text-box .summary { font-weight: bold; color: @focused2; }
 .notification-content .text-box .time { font-size: 12px; font-weight: normal; color: @borders; }
 .notification-content .text-box .body { color: @text; }
