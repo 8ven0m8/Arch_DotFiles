@@ -65,6 +65,11 @@ COPY = """
 .local/share/dbus-1/services/org.freedesktop.FileManager1.service
 .local/share/icons/hicolor/scalable/apps/kitty.svg
 .local/share/icons/hicolor/256x256/apps/kitty.png
+.local/share/icons/hicolor/scalable/apps/org.xfce.thunar.svg
+.local/share/icons/hicolor/256x256/apps/org.xfce.thunar.png
+.local/share/icons/hicolor/16x16/apps/org.xfce.thunar.png
+.local/share/icons/hicolor/48x48/apps/org.xfce.thunar.png
+.local/share/icons/hicolor/128x128/apps/org.xfce.thunar.png
 """.split()
 SKIP = shutil.ignore_patterns("*.bak*", "*.save", "*.tmp", "__pycache__", "*.pyc")
 PRIVATE = re.compile(
