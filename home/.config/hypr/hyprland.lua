@@ -531,6 +531,11 @@ hl.bind(mainMod .. " + " .. "mouse:273", hl.dsp.window.resize(), { mouse = true,
 
 -- Laptop multimedia keys for volume and LCD brightness
 
+-- The lid, for server mode (the eye button's tray). Otherwise closing it is left to systemd.
+hl.bind("switch:on:Lid Switch", hl.dsp.exec_cmd("~/.config/waybar/scripts/awake.py lid closed"), { locked = true })
+
+hl.bind("switch:off:Lid Switch", hl.dsp.exec_cmd("~/.config/waybar/scripts/awake.py lid open"), { locked = true })
+
 hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("~/.config/waybar/scripts/osd.py volume up"), { locked = true, repeating = true, description = "Media keys|Volume" })
 
 hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("~/.config/waybar/scripts/osd.py volume down"), { locked = true, repeating = true, description = "Media keys|Volume" })

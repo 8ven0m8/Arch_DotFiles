@@ -201,6 +201,7 @@ The wallpaper, theme and display trays work with the arrow keys, `Enter` and `Es
 ## Good to know
 
 - It was made on a Dell XPS 13 Plus (9320). The webcam tray is for laptops whose camera needs libcamera, and the charge limit in the battery tray needs a driver that supports it. The rest isn't tied to that laptop.
+- Server mode, in the eye button's tray, keeps the laptop running with the lid closed. It locks and turns the screen off after a minute or when the lid closes, and ends at 10% battery or with a restart.
 - `notifications.py` starts swaync and gives it an icon for every installed app. Newly installed apps are picked up at the next login.
 - The workspace icons and the swipe highlight come from a small Waybar module in `~/.config/waybar/swipe`; without it there are plain numbers. `install.sh --build` there makes only the icons work. The swipe reads the touchpad, so its installer adds a udev rule that lets your user do that (`install.sh --undo` there takes it back).
 - Firefox's new tab page shows the wallpaper that was up when Firefox started.

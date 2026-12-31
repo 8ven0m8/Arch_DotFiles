@@ -46,6 +46,8 @@ def shortcuts():
     out = subprocess.run(["hyprctl", "binds", "-j"], capture_output=True, text=True, timeout=5).stdout
     same = {}  # (modifiers, description) -> keys
     for b in json.loads(out):
+        if b["key"].startswith("switch:"):
+            continue  # the lid is no key
         what = b["description"] or f"Other|{b['key']} (no description)"
         same.setdefault((b["modmask"], what), []).append(b["key"])
     groups = {}

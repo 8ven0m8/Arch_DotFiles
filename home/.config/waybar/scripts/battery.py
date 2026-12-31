@@ -2,10 +2,11 @@
 """Warns when the battery gets low: a notification at 20%, and one that stays at 10%.
 
 Started by hyprland.lua. UPower reports the changes, so this sleeps the rest of the time.
-Plugging in takes the warning away again.
+Plugging in takes the warning away again. At 10% it also ends server mode.
 """
 import fcntl
 import os
+import subprocess
 
 from gi.repository import Gio, GLib
 
@@ -42,6 +43,12 @@ class Watch:
         except GLib.Error:
             return None
 
+    @staticmethod
+    def end_server_mode():
+        """So that a closed laptop goes to sleep instead of running until it is empty."""
+        if subprocess.run(["systemctl", "--user", "is-active", "--quiet", "server-mode.service"]).returncode == 0:
+            subprocess.Popen([os.path.join(os.path.dirname(os.path.realpath(__file__)), "awake.py"), "server", "off"])
+
     def look(self):
         if not self.get("IsPresent"):
             return
@@ -61,6 +68,8 @@ class Watch:
             sent = self.call("Notify", GLib.Variant("(susssasa{sv}i)", (
                 "Battery", self.note, "", "Plug in the charger" if urgent else "Battery low", text, [], hints,
                 0 if urgent else 15000)))
+            if urgent:
+                self.end_server_mode()
             if sent:  # else try again with the next change
                 self.note, self.warned = sent[0], level
 

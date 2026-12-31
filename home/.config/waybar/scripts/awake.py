@@ -3,12 +3,19 @@
 
   awake.py on [MINUTES]   stay awake, for that long or until turned off
   awake.py off            let the screen lock by itself again
-  awake.py toggle         switch between the two
+  awake.py toggle         switch between the two (also ends server mode)
+  awake.py server on|off  server mode: keep running with the lid closed and the screen off
+  awake.py away           lock and turn the screen off (run by hypridle in server mode)
+  awake.py lid closed|open  what the lid does in server mode (run by hyprland.lua)
   awake.py login          apply the after-a-restart choice (run by hyprland.lua)
   awake.py icon           print the icon for the bar
 
 Staying awake is a systemd idle inhibitor, which hypridle respects. The times are kept in
 ~/.config/waybar/awake.json, and hypridle.conf is written from them.
+
+Server mode is another inhibitor, which stops the lid from sending the laptop to sleep. While it
+is on, hypridle locks and turns the screen off after a minute, and never sleeps. Choosing sleep
+in the power menu still works. It ends with a restart.
 """
 import json
 import os
@@ -20,8 +27,11 @@ SETTINGS = os.path.expanduser("~/.config/waybar/awake.json")
 HYPRIDLE = os.path.expanduser("~/.config/hypr/hypridle.conf")
 UNTIL = os.path.join(os.environ.get("XDG_RUNTIME_DIR", f"/run/user/{os.getuid()}"), "stay-awake")
 UNIT = "stay-awake.service"
+SERVER = "server-mode.service"
+SERVER_SCREEN_S = 60
 SIGNAL = "RTMIN+9"
-ICON_ON, ICON_OFF = "\U0000f06e", "\U0000f070"
+ICON_ON, ICON_OFF, ICON_SERVER = "\U0000f06e", "\U0000f070", "\U000f048b"
+LOCKSCREEN = os.path.expanduser("~/.config/hypr/hyprlock.conf")
 # Minutes without mouse or keyboard; 0 means never.
 DEFAULTS = {"lock": 30, "screen": 0, "sleep": 0, "startup": False}
 ACTIONS = {
@@ -55,10 +65,15 @@ def save(settings):
     write(SETTINGS, json.dumps(settings, indent=2) + "\n")
 
 
-def hypridle_conf(settings):
+def hypridle_conf(settings, server=False):
     text = ("# Written by the eye button's panel (waybar/scripts/awake.py). Change the times there.\n"
             "general {\n    lock_cmd = pidof hyprlock || hyprlock\n"
             "    after_sleep_cmd = " + ACTIONS["screen"][1] + "\n}\n")
+    if server:
+        on = ACTIONS["screen"][1]
+        return text + (f"\n# Server mode\nlistener {{\n    timeout = {SERVER_SCREEN_S}\n"
+                       "    on-timeout = ~/.config/waybar/scripts/awake.py away\n"
+                       f"    on-resume = {on}\n}}\n")
     for key, (command, undo) in ACTIONS.items():
         if settings[key]:
             text += f"\nlistener {{\n    timeout = {settings[key] * 60}\n    on-timeout = {command}\n"
@@ -70,7 +85,7 @@ def apply_times(settings):
     """Save the times and restart hypridle with them. Returns an error message or ""."""
     try:
         save(settings)
-        write(HYPRIDLE, hypridle_conf(settings))
+        write(HYPRIDLE, hypridle_conf(settings, is_server()))
     except OSError as e:
         return f"Could not save: {e}"
     subprocess.run(["pkill", "-x", "hypridle"], check=False)
@@ -90,8 +105,16 @@ def systemctl(*args):
     return subprocess.run(["systemctl", "--user", *args], capture_output=True, text=True)
 
 
+def runs(unit):
+    return systemctl("is-active", unit).stdout.strip() in ("active", "activating")
+
+
 def is_on():
-    return systemctl("is-active", UNIT).stdout.strip() in ("active", "activating")
+    return runs(UNIT)
+
+
+def is_server():
+    return runs(SERVER)
 
 
 def until():
@@ -130,17 +153,91 @@ def set_on(on, minutes=0):
     return error
 
 
+def set_server(on):
+    """Returns an error message, or an empty string."""
+    error = ""
+    if on:
+        set_on(False)  # that one would keep the screen on
+        systemctl("reset-failed", SERVER)
+        r = subprocess.run(
+            ["systemd-run", "--user", "--quiet", "--collect", "--unit=" + SERVER,
+             "--description=Server mode (eye button)",
+             "systemd-inhibit", "--what=handle-lid-switch", "--mode=block", "--who=Server mode",
+             "--why=Keep running with the lid closed", "sleep", "infinity"],
+            capture_output=True, text=True)
+        error = r.stderr.strip() if r.returncode else ""
+        time.sleep(0.3)  # it ends at once if it isn't allowed to
+        if not error and not is_server():
+            error = "Server mode did not start"
+    else:
+        systemctl("stop", SERVER)
+        screen(True)  # hypridle forgets that it turned the screen off
+    error = apply_times(load()) or error
+    refresh_bar()
+    return error
+
+
+def screen(on):
+    subprocess.run(ACTIONS["screen"][1 if on else 0], shell=True, check=False, stdout=subprocess.DEVNULL)
+
+
+def screens():
+    r = subprocess.run(["hyprctl", "monitors", "-j"], capture_output=True, text=True)
+    try:
+        return len(json.loads(r.stdout))
+    except (ValueError, TypeError):
+        return 1
+
+
+def away():
+    if subprocess.run(["pidof", "hyprlock"], capture_output=True).returncode:
+        command = ["hyprlock", "--immediate-render"]
+        try:  # a logo that stands still: moving it costs 9% of a core, also with the screen off
+            with open(LOCKSCREEN, encoding="utf-8") as f:
+                text = f.read()
+            still = os.path.join(os.path.dirname(UNTIL), "hyprlock-still.conf")
+            write(still, text.replace("cmd[update:125]", "cmd[update:0]"))
+            command += ["-c", still]
+        except OSError:
+            pass
+        subprocess.Popen(command, start_new_session=True, stdin=subprocess.DEVNULL,
+                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        time.sleep(1.5)
+    screen(False)
+
+
+def lid(closed):
+    if not closed:
+        screen(True)
+    elif is_server() and screens() < 2:  # with another screen you can go on working there
+        away()
+
+
 def main():
     args = sys.argv[1:]
     error = ""
     if args == ["icon"]:
-        print(ICON_ON if is_on() else ICON_OFF)
+        print(ICON_SERVER if is_server() else ICON_ON if is_on() else ICON_OFF)
     elif args == ["toggle"]:
-        error = set_on(not is_on())
+        error = set_server(False) if is_server() else set_on(not is_on())
     elif args == ["off"]:
         error = set_on(False)
     elif args == ["login"]:
-        error = set_on(load()["startup"])
+        settings = load()
+        error = set_on(settings["startup"])
+        try:
+            with open(HYPRIDLE, encoding="utf-8") as f:
+                old = f.read()
+        except OSError:
+            old = ""
+        if old != hypridle_conf(settings, is_server()):  # server mode was on before the restart
+            error = apply_times(settings) or error
+    elif args in (["server", "on"], ["server", "off"]):
+        error = set_server(args[1] == "on")
+    elif args == ["away"]:
+        away()
+    elif args in (["lid", "closed"], ["lid", "open"]):
+        lid(args[1] == "closed")
     elif args[:1] == ["on"] and len(args) <= 2 and all(a.isdigit() for a in args[1:]):
         error = set_on(True, int(args[1]) if len(args) == 2 else 0)
     else:
