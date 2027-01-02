@@ -1,0 +1,8 @@
+* { font-family: "Ninja Icons", "Iosevka Nerd Font"; }
+#card {
+  background-image: url("SKIN/watermark.svg"), url("SKIN/clouds.svg");
+  background-repeat: no-repeat, repeat-x;
+  background-position: 100% 100%, 0% 100%;
+  background-size: auto 300px, 900px 195px;
+}
+.title, #space #number { font-family: "Ninja Letters", "Ninja Icons", "Iosevka Nerd Font"; }

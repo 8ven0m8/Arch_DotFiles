@@ -46,9 +46,10 @@ class ThemePanel(LivePanel):
             sample.connect("draw", self.draw_sample, theme)
             box.pack_start(sample, False, False, 0)
             names = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, valign=Gtk.Align.CENTER)
-            names.pack_start(label(name.replace("-", " ").capitalize(), expand=True), False, False, 0)
-            if name == "camouflage":
-                names.pack_start(label("(Adaptive Theme)", "note"), False, False, 0)
+            names.pack_start(label(name.replace("-", " ").title(), expand=True), False, False, 0)
+            note = "Adaptive Theme" if name == "camouflage" else theme.get("note")
+            if note:
+                names.pack_start(label(f"({note})", "note"), False, False, 0)
             box.pack_start(names, True, True, 0)
             if name == d["current"]:
                 self.current_row = len(self.rows)

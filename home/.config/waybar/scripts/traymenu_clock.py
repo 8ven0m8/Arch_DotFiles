@@ -142,7 +142,7 @@ class ClockPanel(LivePanel):
         card = self.revealer.get_child().get_child()
         (card.set_margin_end if after else card.set_margin_start)(6)
         self.add(both)
-        self.connect("map", lambda *_: self.sunmap.map.prepare(self.get_window()))
+        self.connect("map", lambda *_: self.sunmap.prepare(self.get_window()))
         self.revealer.connect("notify::child-revealed", self.show_map)
 
     def open_app(self, command):
@@ -454,6 +454,8 @@ class ClockPanel(LivePanel):
         days = self.sunmap.below.days
         moves = {Gdk.KEY_Left: -1, Gdk.KEY_Right: 1, Gdk.KEY_Page_Up: -7, Gdk.KEY_Page_Down: 7}
         if not isinstance(self.get_focus(), Gtk.Entry):
+            if event.keyval in (Gdk.KEY_m, Gdk.KEY_M) and self.sunmap.switch():
+                return True
             if event.keyval in moves:
                 days.move(moves[event.keyval])
                 return True

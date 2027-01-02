@@ -1,0 +1,37 @@
+* { font-family: "Bleach Icons", "Iosevka Nerd Font"; }
+
+/* Ink strokes instead of boxes: the two ends are the border, and the middle is stretched
+   behind the modules. */
+.modules-left, .modules-center, .modules-right {
+  background-color: transparent;
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  background-origin: padding-box;
+  background-clip: padding-box;
+  padding: 0;
+  border-style: solid;
+  border-color: transparent;
+  border-width: 0 22px;
+  border-image-slice: 0 78 0 78;
+  border-image-repeat: stretch;
+}
+.modules-left { margin: 3px 0 3px 4px; border-image-source: url("SKIN/ink-left.svg"); background-image: url("SKIN/ink-left-middle.svg"); }
+.modules-center { margin: 3px 0; border-image-source: url("SKIN/ink-center.svg"); background-image: url("SKIN/ink-center-middle.svg"); }
+.modules-right { margin: 3px 4px 3px 0; border-image-source: url("SKIN/ink-right.svg"); background-image: url("SKIN/ink-right-middle.svg"); }
+
+window#waybar.left .modules-left, window#waybar.right .modules-left,
+window#waybar.left .modules-center, window#waybar.right .modules-center,
+window#waybar.left .modules-right, window#waybar.right .modules-right {
+  padding: 0;
+  border-width: 22px 0;
+  border-image-slice: 78 0 78 0;
+}
+window#waybar.left .modules-left, window#waybar.right .modules-left { margin: 4px 2px 0 2px; border-image-source: url("SKIN/ink-left-upright.svg"); background-image: url("SKIN/ink-left-upright-middle.svg"); }
+window#waybar.left .modules-center, window#waybar.right .modules-center { margin: 0 2px; border-image-source: url("SKIN/ink-center-upright.svg"); background-image: url("SKIN/ink-center-upright-middle.svg"); }
+window#waybar.left .modules-right, window#waybar.right .modules-right { margin: 0 2px 4px 2px; border-image-source: url("SKIN/ink-right-upright.svg"); background-image: url("SKIN/ink-right-upright-middle.svg"); }
+
+/* Kanji numbers and brackets */
+#workspaces button label, #custom-openbracket, #custom-closebracket { font-family: "Bleach Numerals", "Bleach Icons", "Iosevka Nerd Font"; }
+#custom-openbracket, #custom-closebracket, #custom-split { color: @focused; }
+#custom-arch { color: @text; }
+#custom-arch:hover { color: @focused; }

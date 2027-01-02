@@ -77,6 +77,7 @@ config() {
     sed -i "s|__HOME__|$HOME|g" "$HOME/.config/waybar/wallpaper.json"
     sed -i "s|\"~/.config/waybar/swipe|\"$HOME/.config/waybar/swipe|" "$HOME/.config/waybar/config"
     mkdir -p "$HOME/.config/backgrounds"
+    fc-cache -f "$HOME/.local/share/fonts" 2> /dev/null || true  # the symbols of the Bleach, One Piece and Naruto themes
     # So that apps notice the new kitty icon
     gtk-update-icon-cache -qft "$HOME/.local/share/icons/hicolor" 2> /dev/null || true
 
@@ -181,6 +182,6 @@ if [ -z "${yes:-}" ]; then
     else
         "$HOME/.config/waybar/swipe/install.sh" --build  # the app icons work without it
     fi
-    ! ask "Download the wallpapers (about 900 MB)?" || wallpapers
+    ! ask "Download the wallpapers (about 1.3 GB)?" || wallpapers
 fi
 say "Done. Log out, choose Hyprland on the login screen, and press SUPER+W for a wallpaper."

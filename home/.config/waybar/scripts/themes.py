@@ -3,7 +3,8 @@
 
 A theme is a file in ~/.config/waybar/themes holding @define-color lines. To add one,
 copy a file there, rename it and change its colours. With "apps default" in it, other
-apps keep their own stock look. It is applied to the bar and its
+apps keep their own stock look. With "skin FOLDER" the folder of that name there adds its own
+styles, pictures and lock screen logo; skins() puts them in and takes them out again. It is applied to the bar and its
 panels, notifications, power menu, app launcher, window borders, lock screen, cava,
 Thunar, File Roller and other GTK apps, VSCodium, Hermes, and the login screen.
 Brave and Firefox take their colours from the GTK theme by themselves (Brave: Appearance >
@@ -30,6 +31,11 @@ CODIUM_BASE = CONFIG + "waybar/vscodium-theme/base.json"
 CODIUM = os.path.expanduser("~/.vscode-oss/extensions/pranjal.desktop-theme-*/themes/desktop.json")
 HERMES = os.path.expanduser("~/.hermes")
 CODIUM_STOCK = "/opt/vscodium-bin/resources/app/extensions/theme-defaults/themes/2026-dark.json"
+SKIN = CONFIG + "waybar/skin"  # a link to the folder of the theme that is on, if it has one
+SKIN_CSS = ((BAR, "bar"), (CONFIG + "swaync/style.css", "notifications"),
+            (CONFIG + "wofi/style.css", "launcher"), (CONFIG + "wlogout/style.css", "power"))
+SKIN_LOCK = CONFIG + "hypr/lockscreen/skin.conf"
+SKIN_MARK = "\n\n/* From here on: the skin of this theme, put here by scripts/themes.py */\n"
 GTK_NAMES = ("desktop-theme-a", "desktop-theme-b")
 COLOR = re.compile(r"(@define-color\s+)([\w-]+)(\s+)([^;]+)(;)")
 HEX = r"[0-9A-Fa-f]{6}"
@@ -110,6 +116,31 @@ def recolor_css(path, theme):
         lambda m: m[1] + m[2] + m[3] + theme.get(m[2], m[4]) + m[5], old))
 
 
+def skin_file(name):
+    """A file of the skin that is on, with its own folder filled in, or an empty text."""
+    try:
+        with open(f"{SKIN}/{name}", encoding="utf-8") as f:
+            return f.read().replace("SKIN/", os.path.realpath(SKIN) + "/")
+    except OSError:
+        return ""
+
+
+def skins(theme):
+    """Put the skin of this theme in, after taking out the last one."""
+    folder = f"{THEMES}/{theme['skin']}" if "skin" in theme else None
+    if os.path.lexists(SKIN):
+        os.unlink(SKIN)
+    if folder:
+        os.symlink(folder, SKIN)
+    for path, name in SKIN_CSS:
+        with open(path, encoding="utf-8") as f:
+            old = f.read()
+        extra = skin_file(name + ".css")
+        write(path, old, old.split(SKIN_MARK)[0] + (SKIN_MARK + extra if extra else ""))
+    with open(SKIN_LOCK, "w", encoding="utf-8") as f:  # hyprlock.conf always includes it
+        f.write(skin_file("hyprlock.conf"))
+
+
 def recolor(path, rules, theme):
     with open(path, encoding="utf-8") as f:
         old = f.read()
@@ -140,8 +171,9 @@ def logo_shades(theme):
 
 
 def lock_logo(theme):
+    logo = SKIN + "/mask.svg"
     subprocess.run([CONFIG + "hypr/lockscreen/make-frames.py", *logo_shades(theme),
-                    theme["background"]],
+                    theme["background"], *([logo] if os.path.exists(logo) else [])],
                    check=True, capture_output=True, timeout=30)
 
 
@@ -434,6 +466,7 @@ def apply(theme):
     """Recolour everything. Returns the problems as text; one doesn't stop the rest."""
     flat = {k: solid(v) for k, v in theme.items()}
     jobs = [
+        ("Skin", lambda: skins(theme)),
         ("Bar", lambda: recolor_css(BAR, theme)),
         ("Notifications", lambda: recolor_css(CONFIG + "swaync/style.css", flat)),
         ("Power menu", lambda: recolor_css(CONFIG + "wlogout/style.css", flat)),

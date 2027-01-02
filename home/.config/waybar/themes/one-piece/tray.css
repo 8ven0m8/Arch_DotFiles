@@ -1,0 +1,8 @@
+* { font-family: "Pirate Icons", "Iosevka Nerd Font"; }
+#card {
+  background-image: url("SKIN/watermark.svg"), url("SKIN/sea.svg");
+  background-repeat: no-repeat, repeat-x;
+  background-position: 100% 100%, 0% 100%;
+  background-size: auto 300px, 1000px 350px;
+}
+.title, #space #number { font-family: "Pirate Letters", "Pirate Icons", "Iosevka Nerd Font"; }

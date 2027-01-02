@@ -56,9 +56,11 @@ static double smooth(double t) {
   return t * t * (3 - 2 * t);
 }
 
-static void paint(cairo_t *cr, GtkWidget *w, const char *color, double x, double y, double width, double height) {
+/* A theme can have its own colours for this, called swipe-fill and swipe-line. */
+static void paint(cairo_t *cr, GtkWidget *w, const char *own, const char *color, double x, double y, double width, double height) {
   GdkRGBA c;
-  if (width <= 0 || !gtk_style_context_lookup_color(gtk_widget_get_style_context(w), color, &c)) return;
+  GtkStyleContext *style = gtk_widget_get_style_context(w);
+  if (width <= 0 || !(gtk_style_context_lookup_color(style, own, &c) || gtk_style_context_lookup_color(style, color, &c))) return;
   gdk_cairo_set_source_rgba(cr, &c);
   cairo_rectangle(cr, x, y, width, height);
   cairo_fill(cr);
@@ -91,11 +93,11 @@ static gboolean on_draw(GtkWidget *box, cairo_t *cr, gpointer data) {
   GtkWidget *bar = gtk_widget_get_toplevel(box);
   double x = f.x - b.x, y = f.y - b.y;
   if (upright) {
-    paint(cr, box, "second-background", x, l, f.width, r - l);
-    paint(cr, box, "focused2", has_class(bar, "left") ? x + f.width - 2 : x, l, 2, r - l);
+    paint(cr, box, "swipe-fill", "second-background", x, l, f.width, r - l);
+    paint(cr, box, "swipe-line", "focused2", has_class(bar, "left") ? x + f.width - 2 : x, l, 2, r - l);
   } else {
-    paint(cr, box, "second-background", l, y, r - l, f.height);
-    paint(cr, box, "focused2", l, has_class(bar, "bottom") ? y : y + f.height - 2, r - l, 2);
+    paint(cr, box, "swipe-fill", "second-background", l, y, r - l, f.height);
+    paint(cr, box, "swipe-line", "focused2", l, has_class(bar, "bottom") ? y : y + f.height - 2, r - l, 2);
   }
   return FALSE;
 }

@@ -1,0 +1,313 @@
+{
+ "name": "Grand Line",
+ "title": "The Grand Line",
+ "font": "Pirate Letters",
+ "colors": {
+  "s": "#5B8FD0",
+  "c": "borders",
+  "g": "#7CC4F0",
+  "r": "#D9674A",
+  "i": "#E3C27A",
+  "t": "text",
+  "w": "#FFFFFF",
+  "k": "#F3ECFF",
+  "v": "focused",
+  "x": "focused",
+  "b": "text",
+  "m": "color1"
+ },
+ "lamps": "t",
+ "lamp": "urgent",
+ "places": [
+  {
+   "at": [
+    0.25,
+    0.05
+   ],
+   "kanji": "NORTH BLUE",
+   "color": "color1"
+  },
+  {
+   "at": [
+    0.76,
+    0.028
+   ],
+   "kanji": "EAST BLUE",
+   "color": "color1"
+  },
+  {
+   "at": [
+    0.31,
+    0.95
+   ],
+   "kanji": "WEST BLUE",
+   "color": "color1"
+  },
+  {
+   "at": [
+    0.76,
+    0.955
+   ],
+   "kanji": "SOUTH BLUE",
+   "color": "color1"
+  },
+  {
+   "at": [
+    0.25,
+    0.69
+   ],
+   "kanji": "NEW WORLD",
+   "color": "focused2"
+  },
+  {
+   "at": [
+    0.75,
+    0.695
+   ],
+   "kanji": "PARADISE",
+   "color": "focused2"
+  },
+  {
+   "at": [
+    0.915,
+    0.162
+   ],
+   "name": "Dawn Island"
+  },
+  {
+   "at": [
+    0.8,
+    0.137
+   ],
+   "name": "Orange Town"
+  },
+  {
+   "at": [
+    0.69,
+    0.162
+   ],
+   "name": "Syrup Village"
+  },
+  {
+   "at": [
+    0.6,
+    0.235
+   ],
+   "name": "Baratie"
+  },
+  {
+   "at": [
+    0.665,
+    0.293
+   ],
+   "name": "Arlong Park"
+  },
+  {
+   "at": [
+    0.865,
+    0.293
+   ],
+   "name": "Loguetown"
+  },
+  {
+   "at": [
+    0.585,
+    0.374
+   ],
+   "name": "Whisky Peak"
+  },
+  {
+   "at": [
+    0.625,
+    0.627
+   ],
+   "name": "Little Garden"
+  },
+  {
+   "at": [
+    0.665,
+    0.354
+   ],
+   "name": "Drum"
+  },
+  {
+   "at": [
+    0.71,
+    0.625
+   ],
+   "name": "Alabasta"
+  },
+  {
+   "at": [
+    0.752,
+    0.497
+   ],
+   "name": "Jaya"
+  },
+  {
+   "at": [
+    0.797,
+    0.622
+   ],
+   "name": "Water 7"
+  },
+  {
+   "at": [
+    0.842,
+    0.364
+   ],
+   "name": "Enies Lobby"
+  },
+  {
+   "at": [
+    0.875,
+    0.632
+   ],
+   "name": "Thriller Bark"
+  },
+  {
+   "at": [
+    0.92,
+    0.384
+   ],
+   "name": "Sabaody"
+  },
+  {
+   "at": [
+    0.075,
+    0.364
+   ],
+   "name": "Punk Hazard"
+  },
+  {
+   "at": [
+    0.118,
+    0.636
+   ],
+   "name": "Dressrosa"
+  },
+  {
+   "at": [
+    0.162,
+    0.369
+   ],
+   "name": "Zou"
+  },
+  {
+   "at": [
+    0.208,
+    0.631
+   ],
+   "name": "Whole Cake"
+  },
+  {
+   "at": [
+    0.255,
+    0.362
+   ],
+   "name": "Wano"
+  },
+  {
+   "at": [
+    0.305,
+    0.632
+   ],
+   "name": "Egghead"
+  },
+  {
+   "at": [
+    0.35,
+    0.36
+   ],
+   "name": "Elbaph"
+  },
+  {
+   "at": [
+    0.752,
+    0.263
+   ],
+   "name": "Skypiea"
+  },
+  {
+   "at": [
+    0.955,
+    0.74
+   ],
+   "name": "Amazon Lily"
+  },
+  {
+   "at": [
+    0.12,
+    0.162
+   ],
+   "name": "Lvneel"
+  },
+  {
+   "at": [
+    0.27,
+    0.232
+   ],
+   "name": "Flevance"
+  },
+  {
+   "at": [
+    0.37,
+    0.152
+   ],
+   "name": "Germa"
+  },
+  {
+   "at": [
+    0.41,
+    0.892
+   ],
+   "name": "Ohara"
+  },
+  {
+   "at": [
+    0.62,
+    0.892
+   ],
+   "name": "Baterilla"
+  },
+  {
+   "at": [
+    0.86,
+    0.862
+   ],
+   "name": "Karate Island"
+  },
+  {
+   "at": [
+    0.5,
+    0.67
+   ],
+   "name": "Reverse Mountain",
+   "color": "focused2"
+  },
+  {
+   "at": [
+    0.445,
+    0.53
+   ],
+   "name": "Laugh Tale?",
+   "color": "focused"
+  },
+  {
+   "at": [
+    0.0,
+    0.62
+   ],
+   "name": "Mary Geoise",
+   "color": "focused2"
+  },
+  {
+   "at": [
+    1.0,
+    0.62
+   ],
+   "name": "Mary Geoise",
+   "color": "focused2"
+  }
+ ]
+}

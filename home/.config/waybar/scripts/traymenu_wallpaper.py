@@ -129,7 +129,7 @@ class WallpaperPanel(KeyPanel):
             count = len(d["pictures"][f["path"]])
             detail = f"{count} picture" + ("" if count == 1 else "s") if os.path.isdir(f["path"]) else "not found"
             if f["theme"]:
-                detail = f"\U000f03d8 {pretty(f['theme']).capitalize()}  {detail}"
+                detail = f"\U000f03d8 {pretty(f['theme']).title()}  {detail}"
             chosen = f["path"] == s["selected"]
             self.row("\U000f0770" if chosen else "\U000f024b", f["name"], detail,
                      lambda f=f: self.select(f), active=chosen)
@@ -416,7 +416,7 @@ class WallpaperPanel(KeyPanel):
         grid = Gtk.Grid(column_homogeneous=True)
         for i, name in enumerate(["", *(n for n, _ in themes.themes())]):
             style = ("small", "chosen") if name == folder["theme"] else ("small",)
-            grid.attach(button(pretty(name).capitalize() or "None", lambda n=name: choose(n), *style),
+            grid.attach(button(pretty(name).title() or "None", lambda n=name: choose(n), *style),
                         i % 3, i // 3, 1, 1)
         self.say("")
         self.show_form(label(f"Theme to use with {folder['name']}", "section"), grid)

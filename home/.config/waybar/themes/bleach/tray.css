@@ -1,0 +1,9 @@
+* { font-family: "Bleach Icons", "Iosevka Nerd Font"; }
+#card {
+  background-image: url("SKIN/watermark.svg");
+  background-repeat: no-repeat;
+  background-position: 100% 100%;
+  background-size: auto 300px;
+  box-shadow: inset 5px 0 0 0 @frame;
+}
+#space #number { font-family: "Bleach Numerals", "Bleach Icons", "Iosevka Nerd Font"; }

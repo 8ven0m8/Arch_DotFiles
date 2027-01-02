@@ -24,6 +24,7 @@ HOME = os.path.expanduser("~")
 LOGOS = HOME + "/.config/archfetch/logos.txt"  # the logo in several sizes, largest first
 SMALL_INFO = HOME + "/.config/fastfetch/phone.jsonc"  # shorter info for narrow windows
 THEMES = HOME + "/.config/waybar/scripts"
+OWN_LOGOS = HOME + "/.config/waybar/skin/logos.txt"  # a theme can bring its own
 STYLE = HOME + "/.config/waybar/style.css"  # changes whenever the theme does
 PLAY_SECONDS = 120  # then it freezes, so forgotten terminals use no power
 FRAMES, FRAME_SECONDS = 48, 0.125  # one loop is 6 seconds, like the lock screen
@@ -130,7 +131,7 @@ class Logo:
 
 
 def load_logos():
-    with open(LOGOS, encoding="ascii") as f:
+    with open(OWN_LOGOS if os.path.exists(OWN_LOGOS) else LOGOS, encoding="ascii") as f:
         return [Logo(art.strip("\n").split("\n")) for art in f.read().split("%")]
 
 

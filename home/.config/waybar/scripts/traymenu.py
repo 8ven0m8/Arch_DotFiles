@@ -181,7 +181,16 @@ def load_css():
     if css_provider:
         Gtk.StyleContext.remove_provider_for_screen(screen, css_provider)
     css_provider = provider = Gtk.CssProvider()
-    provider.load_from_data((defs + CSS).encode())
+    skin = os.path.dirname(STYLE) + "/skin"  # a theme can bring its own styles (themes.py)
+    try:
+        with open(skin + "/tray.css", encoding="utf-8") as f:
+            extra = f.read().replace("SKIN/", os.path.realpath(skin) + "/")
+    except OSError:
+        extra = ""
+    try:
+        provider.load_from_data((defs + CSS + extra).encode())
+    except GLib.Error:  # a mistake in the skin must not take the trays away
+        provider.load_from_data((defs + CSS).encode())
     Gtk.StyleContext.add_provider_for_screen(
         screen, provider, Gtk.STYLE_PROVIDER_PRIORITY_USER + 1
     )

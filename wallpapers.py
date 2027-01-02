@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Download the wallpapers from where they were published.
 
-  ./wallpapers.py                  all of them (about 900 MB)
+  ./wallpapers.py                  all of them (about 1.3 GB)
   ./wallpapers.py Ocean Sakura     only these folders
   ./wallpapers.py --list           show the folders
 

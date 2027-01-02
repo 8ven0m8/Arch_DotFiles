@@ -1,0 +1,20 @@
+* { font-family: "Pirate Icons", "Iosevka Nerd Font", monospace; }
+.control-center {
+  background-image: url("SKIN/watermark.svg"), url("SKIN/sea.svg");
+  background-repeat: no-repeat, repeat-x;
+  background-position: 100% 100%, 0% 100%;
+  background-size: auto 300px, 1000px 350px;
+}
+.widget-title > label { font-family: "Pirate Letters", "Pirate Icons", "Iosevka Nerd Font", monospace; }
+
+/* Pop-ups are wanted posters */
+.floating-notifications .notification-background .notification {
+  background: linear-gradient(to bottom, #EED7A6, #DDB97C);
+  border: 2px solid #6B431C;
+  box-shadow: inset 0 0 0 3px #EED7A6, inset 0 0 0 4px #A8743A;
+}
+.floating-notifications .notification-background .notification *, .floating-notifications .notification-background .notification .notification-content .text-box .body { color: #3A2212; }
+.floating-notifications .notification-background .notification .notification-content .text-box .summary { color: #A51C14; font-family: "Pirate Letters", "Pirate Icons", "Iosevka Nerd Font", monospace; }
+.floating-notifications .notification-background .notification .notification-content .text-box .time { color: #6B431C; }
+.floating-notifications .notification-background .notification .notification-default-action:hover { background: rgba(107, 67, 28, 0.14); }
+.floating-notifications .notification-background .notification.critical { border-color: #C2180F; }

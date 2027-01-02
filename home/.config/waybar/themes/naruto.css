@@ -1,0 +1,18 @@
+@define-color background rgba(20, 16, 14, 0.88);
+@define-color second-background rgba(62, 38, 24, 0.92);
+@define-color text #F7EBD3;
+@define-color borders #B09C88;
+@define-color focused #FF8A1F;
+@define-color frame #F2600C;
+@define-color focused2 #FFD23F;
+@define-color color1 #6CCBFF;
+@define-color color2 #6CCBFF;
+@define-color color3 #6CCBFF;
+@define-color urgent #FF4B55;
+/* App launcher */
+@define-color launcher-text #F7EBD3;
+@define-color launcher-highlight #8A3208;
+@define-color launcher-background #0E0A08;
+/* The folder naruto holds its pictures and extra styles */
+@define-color skin naruto;
+@define-color note Will of Fire;

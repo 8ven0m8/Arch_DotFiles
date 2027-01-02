@@ -1,0 +1,7 @@
+* { font-family: "Pirate Icons", "Iosevka Nerd Font"; }
+window {
+  background-image: url("SKIN/watermark.svg"), url("SKIN/sea.svg");
+  background-repeat: no-repeat, repeat-x;
+  background-position: 100% 100%, 0% 100%;
+  background-size: auto 280px, 1000px 350px;
+}

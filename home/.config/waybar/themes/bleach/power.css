@@ -1,0 +1,13 @@
+* { font-family: "Bleach Icons", "Iosevka Nerd Font", monospace; }
+#lock { background-image: url("SKIN/power-lock.svg"); }
+#lock:hover, #lock:focus, #lock:active { background-image: url("SKIN/power-lock-hover.svg"); }
+#logout { background-image: url("SKIN/power-logout.svg"); }
+#logout:hover, #logout:focus, #logout:active { background-image: url("SKIN/power-logout-hover.svg"); }
+#suspend { background-image: url("SKIN/power-suspend.svg"); }
+#suspend:hover, #suspend:focus, #suspend:active { background-image: url("SKIN/power-suspend-hover.svg"); }
+#hibernate { background-image: url("SKIN/power-hibernate.svg"); }
+#hibernate:hover, #hibernate:focus, #hibernate:active { background-image: url("SKIN/power-hibernate-hover.svg"); }
+#shutdown { background-image: url("SKIN/power-shutdown.svg"); }
+#shutdown:hover, #shutdown:focus, #shutdown:active { background-image: url("SKIN/power-shutdown-hover.svg"); }
+#reboot { background-image: url("SKIN/power-reboot.svg"); }
+#reboot:hover, #reboot:focus, #reboot:active { background-image: url("SKIN/power-reboot-hover.svg"); }

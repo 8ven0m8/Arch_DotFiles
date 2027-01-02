@@ -24,6 +24,7 @@ COPY = """
 .config/hypr/switcher.lua
 .config/hypr/lockscreen/frame.sh
 .config/hypr/lockscreen/make-frames.py
+.config/hypr/lockscreen/skin.conf
 .config/waybar/config
 .config/waybar/style.css
 .config/waybar/awake.json
@@ -62,6 +63,13 @@ COPY = """
 .config/systemd/user/webcam.service
 .config/systemd/user/swaync.service.d/icons.conf
 .local/bin/archfetch
+.local/share/fonts/BleachIcons.ttf
+.local/share/fonts/BleachNumerals.ttf
+.local/share/fonts/PirateIcons.ttf
+.local/share/fonts/PirateLetters.ttf
+.local/share/fonts/NinjaIcons.ttf
+.local/share/fonts/NinjaLetters.ttf
+.local/share/fonts/NinjaSigns.ttf
 .local/share/dbus-1/services/org.freedesktop.FileManager1.service
 .local/share/icons/hicolor/scalable/apps/kitty.svg
 .local/share/icons/hicolor/256x256/apps/kitty.png
@@ -124,12 +132,16 @@ def arch_colors():
     import barside
     assert barside.CONFIG.startswith(TARGET)
     barside.write("top")  # wherever my own bar is right now
+    import awake
+    assert awake.HYPRIDLE.startswith(TARGET)
+    awake.write(awake.HYPRIDLE, awake.hypridle_conf(awake.load()))  # without server mode, if that is on
     theme = dict(t.themes())["arch"]
     # This one is remade from each wallpaper, so a copy of Arch stands in for it.
     with open(t.THEMES + "/camouflage.css", "w", encoding="utf-8") as f:
         f.write("/* Made by scripts/palette.py from the picture on screen. */\n"
                 + "".join(f"@define-color {k} {v};\n" for k, v in theme.items() if k != "apps"))
     flat = {k: t.solid(v) for k, v in theme.items()}
+    t.skins(theme)  # takes out the extra styles of a theme like Bleach
     t.recolor_css(t.BAR, theme)
     for name in ("swaync", "wlogout", "wofi"):
         t.recolor_css(f"{t.CONFIG}{name}/style.css", flat)

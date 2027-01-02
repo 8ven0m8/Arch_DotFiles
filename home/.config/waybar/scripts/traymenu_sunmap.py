@@ -10,9 +10,10 @@ from datetime import datetime, timedelta, timezone
 import cairo
 from gi.repository import GLib, Gtk
 
-from traymenu import beside_bar, label
+from traymenu import beside_bar, button, label
 from traymenu_weather import WeatherEvents
 
+FADE_MS = 260
 CELL_W, CELL_H, FONT_SIZE = 4, 8, 8  # Iosevka is exactly half as wide as it is tall
 TOP = 250 / 3                        # latitude of the map's upper edge
 SHADES = 24
@@ -57,25 +58,18 @@ def mix(a, b, k):
     return tuple(x + (y - x) * k for x, y in zip(a, b))
 
 
-class SunMap(Gtk.DrawingArea):
-    def __init__(self):
+class Picture(Gtk.DrawingArea):
+    """A map made of characters, which paint() draws."""
+
+    def __init__(self, cols, rows):
         super().__init__()
-        with open(os.path.join(os.path.dirname(__file__), "worldmap.txt"), encoding="ascii") as f:
-            self.land = [[int(c) for c in line.strip()] for line in f]
-        self.cols, self.rows = len(self.land[0]), len(self.land)
-        self.step = 360 / self.cols  # degrees per column; a row is twice that
-        self.width, self.height = self.cols * CELL_W, self.rows * CELL_H
+        self.cols, self.rows = cols, rows
+        self.width, self.height = cols * CELL_W, rows * CELL_H
         self.set_size_request(self.width, self.height)
         self.now = datetime.now(timezone.utc)
-        self.places = []  # (name, latitude, longitude, is home)
         self.picture = None  # the drawn map, kept so that sliding doesn't redraw it
         self.connect("draw", self.on_draw)
         self.connect("style-updated", lambda *_: self.redraw())
-
-    def spot(self, lat, lon):
-        x = (lon + 180) / 360 * self.width
-        y = (TOP - lat) / (2 * self.step) * CELL_H
-        return x, min(max(y, 0), self.height)
 
     def redraw(self):
         self.picture = None
@@ -94,6 +88,20 @@ class SunMap(Gtk.DrawingArea):
         cr.set_source_surface(self.picture, 0, 0)
         cr.paint()
         return False
+
+
+class SunMap(Picture):
+    def __init__(self):
+        with open(os.path.join(os.path.dirname(__file__), "worldmap.txt"), encoding="ascii") as f:
+            self.land = [[int(c) for c in line.strip()] for line in f]
+        self.step = 360 / len(self.land[0])  # degrees per column; a row is twice that
+        self.places = []  # (name, latitude, longitude, is home)
+        super().__init__(len(self.land[0]), len(self.land))
+
+    def spot(self, lat, lon):
+        x = (lon + 180) / 360 * self.width
+        y = (TOP - lat) / (2 * self.step) * CELL_H
+        return x, min(max(y, 0), self.height)
 
     def paint(self, cr):
         ctx = self.get_style_context()
@@ -196,17 +204,60 @@ class SunMapCard(Gtk.EventBox):
         card.set_margin_end(0)
         self.add(card)
         head = Gtk.Box()
-        head.pack_start(label(SUN + "  Daylight now", "title", expand=True), True, True, 4)
+        self.title = label(SUN + "  Daylight now", "title", expand=True)
+        head.pack_start(self.title, True, True, 4)
         self.change = label("", "dim")
         head.pack_end(self.change, False, False, 4)
         card.pack_start(head, False, False, 4)
         card.pack_start(Gtk.Separator(), False, False, 0)
         self.map = SunMap()
-        card.pack_start(self.map, False, False, 0)
+        import traymenu_skinmap  # here, because it builds on this file
+        self.skinmap = traymenu_skinmap
+        self.other = traymenu_skinmap.load()  # a second map, if the theme brings one
+        self.maps = Gtk.Stack(transition_type=Gtk.StackTransitionType.CROSSFADE, transition_duration=FADE_MS)
+        self.maps.add(self.map)
+        card.pack_start(self.maps, False, False, 0)
+        self.picks = []
+        if self.other:
+            self.maps.add(self.other)
+            both = Gtk.Box()
+            for text, is_other in (("World", False), (self.other.name, True)):
+                pick = button(text, lambda o=is_other: self.show_other(o), "small")
+                pick.set_can_focus(False)  # the arrow keys belong to the days below
+                self.picks.append(pick)
+                both.pack_start(pick, False, False, 0)
+            key = label("M", "key")
+            key.set_margin_start(6)
+            both.pack_start(key, False, False, 0)
+            head.pack_end(both, False, False, 8)
+            self.maps.show_all()  # a stack only turns to what is visible
+            self.show_other(traymenu_skinmap.chosen() == self.other.name, save=False)
         self.below = WeatherEvents(clock_text, open_app)
         card.pack_start(self.below, True, True, 0)  # the day cards take any spare height
         GLib.timeout_add_seconds(30, lambda: (self.refresh(), True)[1])
         GLib.timeout_add_seconds(600, self.below.load_weather)
+
+    def showing_other(self):
+        return bool(self.other) and self.maps.get_visible_child() is self.other
+
+    def show_other(self, on, save=True):
+        """Turn to the theme's own map, or back to the world."""
+        self.maps.set_visible_child(self.other if on else self.map)
+        self.title.set_markup(self.other.title if on else SUN + "  Daylight now")
+        for pick, is_other in zip(self.picks, (False, True)):
+            style = pick.get_style_context()
+            (style.add_class if is_other == on else style.remove_class)("chosen")
+        if save:
+            self.skinmap.choose(self.other.name if on else "World")
+
+    def switch(self):
+        """The M key. Returns whether there is anything to switch."""
+        if self.other:
+            self.show_other(not self.showing_other())
+        return bool(self.other)
+
+    def prepare(self, window):
+        self.maps.get_visible_child().prepare(window)
 
     def set_places(self, home, places, zone):
         """home and places are (name, latitude, longitude); home may be None."""
@@ -224,3 +275,6 @@ class SunMapCard(Gtk.EventBox):
             f"{found[0]} in {self.home[0]} at {self.clock_text(found[1].astimezone(self.zone))}"
             if found else "")
         self.map.redraw()
+        if self.other:
+            self.other.now, self.other.home = now, self.home
+            self.other.redraw()

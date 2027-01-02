@@ -3,12 +3,14 @@ import json
 import os
 import subprocess
 
-from gi.repository import GLib, Gtk
+from gi.repository import Gio, GLib, Gtk
 
 from traymenu import LivePanel, button, die_with_parent, label
+from traymenu_snapcast import SnapcastCard
 
 ENV = dict(os.environ, LC_ALL="C")
 FULL = 65536  # PulseAudio's raw value for 100%
+SNAPSYNC = os.path.expanduser("~/.local/bin/snapsync")  # plays the sound on other devices too
 
 
 def internal(name):
@@ -50,6 +52,8 @@ class AudioPanel(LivePanel):
         self.more = False
         self.boost = False
         self.routing = None  # index of the app whose output list is open
+        self.syncing = False  # snapsync is at work
+        self.snapcast = SnapcastCard(self)  # beside this one
         self._refresh()
         self.events = subprocess.Popen(
             ["pactl", "subscribe"], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
@@ -57,6 +61,7 @@ class AudioPanel(LivePanel):
         os.set_blocking(self.events.stdout.fileno(), False)
         GLib.io_add_watch(self.events.stdout.fileno(), GLib.PRIORITY_DEFAULT,
                           GLib.IOCondition.IN | GLib.IOCondition.HUP, self.on_event)
+        GLib.timeout_add_seconds(3, self.check_devices)
 
     def on_event(self, fd, condition):
         if condition & GLib.IOCondition.IN:
@@ -66,6 +71,12 @@ class AudioPanel(LivePanel):
                 self.queue_refresh()
             return True
         return False
+
+    def check_devices(self):
+        """Devices come and go without a sound event."""
+        if self.data and self.data["snapcast"]:
+            self.queue_refresh()
+        return True
 
     def pactl(self, *args):
         r = subprocess.run(["pactl", *map(str, args)], env=ENV, capture_output=True, text=True)
@@ -88,6 +99,8 @@ class AudioPanel(LivePanel):
             return None
         sink, source = info["default_sink_name"], info["default_source_name"]
 
+        sync = any(s["name"] == "snapcast" for s in raw["sinks"])
+
         def usable(dev, default):
             return dev["name"] == default or (not internal(dev["name"]) and plugged_in(dev))
 
@@ -104,6 +117,7 @@ class AudioPanel(LivePanel):
             "recorders": sorted({app_name(s) for s in raw["source_outputs"]
                                  if not internal(s["properties"].get("node.name", ""))}),
             "cards": raw["cards"],
+            "snapcast": self.snapcast.read() if sync else None,
         }
 
     def structure(self, d):
@@ -114,6 +128,7 @@ class AudioPanel(LivePanel):
             [(s["name"], s["mute"]) for s in d["sinks"] + d["sources"]],
             [(a["index"], a["mute"], a["sink"], app_name(a)) for a in d["apps"]],
             [(c["name"], c["active_profile"]) for c in d["cards"]],
+            self.snapcast.structure(d["snapcast"]), self.syncing, self.confirm_forget,
         )
 
     def values(self, d):
@@ -126,6 +141,7 @@ class AudioPanel(LivePanel):
                 v[kind] = percent(dev)
                 v[kind + "-balance"] = round(dev.get("balance", 0) * 100)
         v.update({("app", a["index"]): percent(a) for a in d["apps"]})
+        v.update(self.snapcast.values(d["snapcast"]))
         return v
 
     @staticmethod
@@ -149,6 +165,27 @@ class AudioPanel(LivePanel):
     def set_power(self, on):
         if self.data:
             self.pactl("set-sink-mute", self.data["sink"], 0 if on else 1)
+
+    def set_sync(self, on):
+        if self.syncing:
+            return
+
+        def finished(proc, res):
+            _ok, _out, err = proc.communicate_utf8_finish(res)
+            self.syncing = False
+            self.say("" if proc.get_successful() else (err or "").strip() or "That did not work",
+                     error=not proc.get_successful())
+            self.queue_refresh()
+
+        try:
+            proc = Gio.Subprocess.new([SNAPSYNC, "on" if on else "off"],
+                                      Gio.SubprocessFlags.STDOUT_SILENCE | Gio.SubprocessFlags.STDERR_PIPE)
+        except GLib.Error as e:
+            self.say(e.message, error=True)
+            return
+        self.syncing = True
+        self.queue_refresh()
+        proc.communicate_utf8_async(None, None, finished)
 
     def toggle(self, attr, value=None):
         current = getattr(self, attr)
@@ -176,6 +213,10 @@ class AudioPanel(LivePanel):
             self.row("󰄬" if on else " ", device_name(s), "muted" if s["mute"] else "",
                      lambda n=s["name"]: self.pactl("set-default-sink", n), active=on)
 
+        if os.access(SNAPSYNC, os.X_OK):
+            self.sync_controls(bool(d["snapcast"]))
+        self.snapcast.build(d["snapcast"])
+
         self.section("Input")
         if source:
             self.slider(
@@ -200,6 +241,12 @@ class AudioPanel(LivePanel):
                              lambda: self.toggle("more"))), False, False, 4)
         if self.more:
             self.more_controls(d, sink)
+
+    def sync_controls(self, on):
+        self.section("Play on other devices too")
+        text = "One moment…" if self.syncing else "On" if on else "Turn on"
+        self.list.pack_start(button("\U000f04c3  " + text, lambda: self.set_sync(not on),
+                                    *(("small", "chosen") if on else ("small",))), False, False, 0)
 
     def fresh(self, kind, index=None):
         """Current channel volumes, from the latest state rather than build time."""

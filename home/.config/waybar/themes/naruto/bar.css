@@ -1,0 +1,63 @@
+* { font-family: "Ninja Icons", "Iosevka Nerd Font"; }
+
+/* A summoning scroll, an Akatsuki cloak and the chakra of the Nine-Tails instead of boxes: the two
+   ends are the border, and the middle is stretched behind the modules. */
+.modules-left, .modules-center, .modules-right {
+  background-color: transparent;
+  background-repeat: no-repeat;
+  background-size: 101% 100%;  /* a little more, to hide the joints */
+  background-position: 50% 50%;
+  background-origin: padding-box;
+  background-clip: padding-box;
+  padding: 0;
+  border-style: solid;
+  border-color: transparent;
+  border-image-repeat: stretch;
+}
+.modules-left { margin: 3px 0 3px 4px; border-width: 0 20px; border-image-slice: 0 60 0 60; border-image-source: url("SKIN/bar-left.svg"); background-image: url("SKIN/bar-left-middle.svg"); }
+.modules-center { margin: 3px 0; border-width: 0 40px; border-image-slice: 0 120 0 120; border-image-source: url("SKIN/bar-center.svg"); background-image: url("SKIN/bar-center-middle.svg"); }
+.modules-right { margin: 3px 4px 3px 0; border-width: 0 25px; border-image-slice: 0 75 0 75; border-image-source: url("SKIN/bar-right.svg"); background-image: url("SKIN/bar-right-middle.svg"); }
+
+window#waybar.left .modules-left, window#waybar.right .modules-left { margin: 4px 2px 0 2px; padding: 0; background-size: 100% 101%; border-width: 20px 0; border-image-slice: 60 0 60 0; border-image-source: url("SKIN/bar-left-upright.svg"); background-image: url("SKIN/bar-left-upright-middle.svg"); }
+window#waybar.left .modules-center, window#waybar.right .modules-center { margin: 0 2px; padding: 0; background-size: 100% 101%; border-width: 40px 0; border-image-slice: 120 0 120 0; border-image-source: url("SKIN/bar-center-upright.svg"); background-image: url("SKIN/bar-center-upright-middle.svg"); }
+window#waybar.left .modules-right, window#waybar.right .modules-right { margin: 0 2px 4px 2px; padding: 0; background-size: 100% 101%; border-width: 25px 0; border-image-slice: 75 0 75 0; border-image-source: url("SKIN/bar-right-upright.svg"); background-image: url("SKIN/bar-right-upright-middle.svg"); }
+
+/* The flames are repeated instead, so that they keep their shape. */
+.modules-right { background-image: url("SKIN/bar-right-core.svg"), url("SKIN/bar-right-middle.svg"); background-size: 101% 100%, 32px 100%; background-repeat: no-repeat, round no-repeat; }
+window#waybar.left .modules-right, window#waybar.right .modules-right { background-image: url("SKIN/bar-right-upright-core.svg"), url("SKIN/bar-right-upright-middle.svg"); background-size: 100% 101%, 100% 32px; background-repeat: no-repeat, no-repeat round; }
+
+#workspaces button label, #custom-openbracket, #custom-closebracket { font-family: "Ninja Signs", "Ninja Icons", "Iosevka Nerd Font"; }
+
+/* Black ink on the scroll */
+.modules-left, .modules-left * { color: #2B1A10; }
+.modules-left #custom-openbracket, .modules-left #custom-closebracket, .modules-left #custom-split { color: #2F6B45; }
+.modules-left #custom-arch:hover, .modules-left #custom-eye:hover, .modules-left #custom-webcam:hover, .modules-left #custom-capture:hover, .modules-left #custom-tailscale:hover, .modules-left #custom-wallpaper:hover { color: #B8360A; }
+.modules-left #custom-capture.recording, .modules-left #custom-tailscale.attention { color: #C2180F; }
+.modules-left #custom-tailscale.exit { color: #1F5FA8; }
+.modules-left #workspaces button {
+  color: #2B1A10;
+  background-image: linear-gradient(#B8360A, #B8360A), linear-gradient(rgba(242, 96, 12, 0.24), rgba(242, 96, 12, 0.24));
+}
+.modules-left #workspaces.swiping button { background-image: none; }
+.modules-left #workspaces button:hover { background-color: rgba(43, 26, 16, 0.12); }
+.modules-left #workspaces button.active, .modules-left #workspaces.swiping button.landing { color: #B8360A; }
+.modules-left #workspaces button.urgent { background-color: @urgent; }
+@keyframes passed-right { from { color: #B8360A; } to { color: #2B1A10; } }
+@keyframes passed-left { from { color: #B8360A; } to { color: #2B1A10; } }
+/* What swipe/swipe.c draws with while three fingers are on the touchpad */
+@define-color swipe-fill rgba(242, 96, 12, 0.24);
+@define-color swipe-line #B8360A;
+
+/* White on the cloak */
+.modules-center #custom-openbracket, .modules-center #custom-closebracket { color: #F04050; }
+
+/* The black of the seals on the chakra */
+.modules-right, .modules-right * { color: #2A1206; }
+.modules-right #custom-openbracket, .modules-right #custom-closebracket, .modules-right #custom-split { color: #A32A06; }
+.modules-right #clock:hover, .modules-right #battery:hover, .modules-right #custom-cpu:hover, .modules-right #custom-clipboard:hover, .modules-right #custom-bluetooth:hover, .modules-right #network:hover, .modules-right #backlight:hover, .modules-right #wireplumber:hover, .modules-right #custom-swaync:hover { color: #A32A06; }
+.modules-right #custom-swaync { color: #2A1206; }
+.modules-right #wireplumber.muted, .modules-right #battery.charging, .modules-right #battery.plugged { color: #A32A06; border-color: #A32A06; }
+.modules-right #battery.critical:not(.charging) { background-color: #C2180F; color: #FFF6E0; animation: none; }
+
+/* The clock fits on the chakra of a bar at the side */
+window#waybar.left .modules-right #clock, window#waybar.right .modules-right #clock { font-size: 12px; }

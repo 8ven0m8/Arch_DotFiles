@@ -1,0 +1,172 @@
+{
+ "name": "Seireitei",
+ "title": "<span weight=\"normal\">瀞霊廷</span>  Seireitei",
+ "font": "Bleach Numerals",
+ "colors": {
+  "r": "borders",
+  "g": "borders",
+  "b": "text",
+  "l": "text",
+  "d": "color1",
+  "w": "focused2",
+  "t": "#FFFFFF",
+  "h": "borders",
+  "s": "focused"
+ },
+ "lamps": "l",
+ "lamp": "urgent",
+ "places": [
+  {
+   "at": [
+    0.556,
+    0.205
+   ],
+   "kanji": "1",
+   "color": "color1"
+  },
+  {
+   "at": [
+    0.702,
+    0.318
+   ],
+   "kanji": "2",
+   "color": "color1"
+  },
+  {
+   "at": [
+    0.785,
+    0.432
+   ],
+   "kanji": "3",
+   "color": "color1"
+  },
+  {
+   "at": [
+    0.802,
+    0.57
+   ],
+   "kanji": "4",
+   "color": "color1"
+  },
+  {
+   "at": [
+    0.751,
+    0.7
+   ],
+   "kanji": "5",
+   "color": "color1"
+  },
+  {
+   "at": [
+    0.642,
+    0.792
+   ],
+   "kanji": "6",
+   "color": "color1"
+  },
+  {
+   "at": [
+    0.5,
+    0.825
+   ],
+   "kanji": "7",
+   "color": "color1"
+  },
+  {
+   "at": [
+    0.358,
+    0.792
+   ],
+   "kanji": "8",
+   "color": "color1"
+  },
+  {
+   "at": [
+    0.249,
+    0.7
+   ],
+   "kanji": "9",
+   "color": "color1"
+  },
+  {
+   "at": [
+    0.198,
+    0.57
+   ],
+   "kanji": "十",
+   "color": "color1"
+  },
+  {
+   "at": [
+    0.215,
+    0.432
+   ],
+   "kanji": "十1",
+   "color": "color1"
+  },
+  {
+   "at": [
+    0.298,
+    0.318
+   ],
+   "kanji": "十2",
+   "color": "color1"
+  },
+  {
+   "at": [
+    0.422,
+    0.225
+   ],
+   "kanji": "十3",
+   "color": "color1"
+  },
+  {
+   "at": [
+    0.61,
+    0.075
+   ],
+   "kanji": "北門",
+   "name": "Kokuryōmon"
+  },
+  {
+   "at": [
+    0.935,
+    0.68
+   ],
+   "kanji": "東門",
+   "name": "Shōryūmon"
+  },
+  {
+   "at": [
+    0.39,
+    0.955
+   ],
+   "kanji": "南門",
+   "name": "Shuwaimon"
+  },
+  {
+   "at": [
+    0.065,
+    0.68
+   ],
+   "kanji": "西門",
+   "name": "Hakutōmon"
+  },
+  {
+   "at": [
+    0.436,
+    0.655
+   ],
+   "kanji": "懺罪宮",
+   "name": "Senzaikyū"
+  },
+  {
+   "at": [
+    0.6,
+    0.655
+   ],
+   "name": "Sōkyoku Hill",
+   "color": "focused"
+  }
+ ]
+}

@@ -1,0 +1,7 @@
+* { font-family: "Bleach Icons", "Iosevka Nerd Font"; }
+window {
+  background-image: url("SKIN/watermark.svg");
+  background-repeat: no-repeat;
+  background-position: 100% 100%;
+  background-size: auto 300px;
+}

@@ -138,6 +138,7 @@ static gboolean on_draw(GtkWidget *label, cairo_t *cr, gpointer data) {
   PangoLayout *layout = gtk_widget_create_pango_layout(label, text);
   PangoFontDescription *font = pango_font_description_copy(pango_context_get_font_description(pango_layout_get_context(layout)));
   pango_font_description_set_absolute_size(font, (m->windows > 9 ? 8 : 10) * PANGO_SCALE);
+  pango_font_description_set_family(font, "Iosevka Nerd Font"); /* a theme can have wide numbers */
   pango_font_description_set_weight(font, PANGO_WEIGHT_BOLD);
   pango_layout_set_font_description(layout, font);
   pango_font_description_free(font);

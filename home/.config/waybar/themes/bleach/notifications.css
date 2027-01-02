@@ -1,0 +1,8 @@
+* { font-family: "Bleach Icons", "Iosevka Nerd Font", monospace; }
+.control-center {
+  background-image: url("SKIN/watermark.svg");
+  background-repeat: no-repeat;
+  background-position: 100% 100%;
+  background-size: auto 320px;
+}
+.floating-notifications .notification-background .notification { border-color: @frame; border-left-width: 7px; }

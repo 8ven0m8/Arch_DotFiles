@@ -1,0 +1,21 @@
+* { font-family: "Ninja Icons", "Iosevka Nerd Font", monospace; }
+.control-center {
+  background-image: url("SKIN/watermark.svg"), url("SKIN/clouds.svg");
+  background-repeat: no-repeat, repeat-x;
+  background-position: 100% 100%, 0% 100%;
+  background-size: auto 300px, 900px 195px;
+}
+.widget-title > label { font-family: "Ninja Letters", "Ninja Icons", "Iosevka Nerd Font", monospace; }
+
+/* Pop-ups are paper bombs */
+.floating-notifications .notification-background .notification {
+  background: linear-gradient(to bottom, #FBF2DA, #EEDDB4);
+  border: 2px solid #C2180F;
+  box-shadow: inset 0 0 0 3px #FBF2DA, inset 0 0 0 4px #2B1A10;
+}
+.floating-notifications .notification-background .notification *, .floating-notifications .notification-background .notification .notification-content .text-box .body { color: #2B1A10; }
+.floating-notifications .notification-background .notification .notification-content .text-box .summary { color: #B01A12; font-family: "Ninja Letters", "Ninja Icons", "Iosevka Nerd Font", monospace; }
+.floating-notifications .notification-background .notification .notification-content .text-box .time { color: #6B4A2A; }
+.floating-notifications .notification-background .notification .notification-default-action:hover { background: rgba(43, 26, 16, 0.1); }
+.floating-notifications .notification-background .notification.critical { background: linear-gradient(to bottom, #FFD9A0, #FFB347); border-color: #7A0A06; }
+.floating-notifications .notification-background .notification.critical .notification-content .text-box .summary { color: #7A0A06; }

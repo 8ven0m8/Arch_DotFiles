@@ -1,6 +1,6 @@
 # Arch dotfiles
 
-A Hyprland desktop for Arch Linux with nine colour themes, and a tenth that takes its colours from the wallpaper. One click recolours the bar, its trays, notifications, launcher, power menu, lock screen, login screen, GTK apps, Firefox, Brave and VSCodium together.
+A Hyprland desktop for Arch Linux with thirteen themes, and a fourteenth that takes its colours from the wallpaper. One click recolours the bar, its trays, notifications, launcher, power menu, lock screen, login screen, GTK apps, Firefox, Brave and VSCodium together.
 
 ![Kanagawa theme](screenshots/theme-kanagawa.jpg)
 
@@ -9,20 +9,67 @@ A Hyprland desktop for Arch Linux with nine colour themes, and a tenth that take
 <table>
   <tr>
     <td align="center" width="33%"><img src="screenshots/theme-arch.jpg" alt="Arch theme"><br><b>Arch</b><br><sub>Arch blue on neutral grey, apps keep their stock look</sub></td>
+    <td align="center" width="33%"><img src="screenshots/theme-bleach.jpg" alt="Bleach theme"><br><b>Bleach</b><br><sub>ink, blood red and Quincy blue, with its own symbols</sub></td>
     <td align="center" width="33%"><img src="screenshots/theme-catppuccin.jpg" alt="Catppuccin theme"><br><b>Catppuccin</b><br><sub>soft mauve and peach</sub></td>
-    <td align="center" width="33%"><img src="screenshots/theme-cyberpunk.jpg" alt="Cyberpunk theme"><br><b>Cyberpunk</b><br><sub>acid yellow, cyan and magenta on near-black</sub></td>
   </tr>
   <tr>
+    <td align="center" width="33%"><img src="screenshots/theme-cosmic.jpg" alt="Cosmic theme"><br><b>Cosmic</b><br><sub>nebula violet, star gold and teal on deep space</sub></td>
+    <td align="center" width="33%"><img src="screenshots/theme-cyberpunk.jpg" alt="Cyberpunk theme"><br><b>Cyberpunk</b><br><sub>acid yellow, cyan and magenta on near-black</sub></td>
     <td align="center" width="33%"><img src="screenshots/theme-evergreen.jpg" alt="Evergreen theme"><br><b>Evergreen</b><br><sub>mint and moss</sub></td>
+  </tr>
+  <tr>
     <td align="center" width="33%"><img src="screenshots/theme-kanagawa.jpg" alt="Kanagawa theme"><br><b>Kanagawa</b><br><sub>orange and wave blue on ink</sub></td>
     <td align="center" width="33%"><img src="screenshots/theme-monochrome.jpg" alt="Monochrome theme"><br><b>Monochrome</b><br><sub>white on charcoal</sub></td>
+    <td align="center" width="33%"><img src="screenshots/theme-ocean.jpg" alt="Ocean theme"><br><b>Ocean</b><br><sub>sky blue on slate</sub></td>
   </tr>
   <tr>
-    <td align="center" width="33%"><img src="screenshots/theme-ocean.jpg" alt="Ocean theme"><br><b>Ocean</b><br><sub>sky blue on slate</sub></td>
+    <td align="center" width="33%"><img src="screenshots/theme-naruto.jpg" alt="Naruto theme"><br><b>Naruto</b><br><sub>warm black, fox orange and gold, with its own symbols</sub></td>
+    <td align="center" width="33%"><img src="screenshots/theme-one-piece.jpg" alt="One Piece theme"><br><b>One Piece</b><br><sub>sea indigo, straw gold and red, with its own symbols</sub></td>
     <td align="center" width="33%"><img src="screenshots/theme-sakura.jpg" alt="Sakura theme"><br><b>Sakura</b><br><sub>cherry pink on plum</sub></td>
+  </tr>
+  <tr>
     <td align="center" width="33%"><img src="screenshots/theme-vintage.jpg" alt="Vintage theme"><br><b>Vintage</b><br><sub>warm copper and tan</sub></td>
   </tr>
 </table>
+
+### Bleach, more than colours
+
+After the Thousand-Year Blood War. The bar turns into ink strokes, workspaces get kanji numbers, and the symbols become a hollow mask, a Hell Butterfly, Zangetsu and others. The lock screen, power menu, trays and terminal greeting follow. Switching to another theme takes all of it away again.
+
+<table>
+  <tr>
+    <td align="center" width="50%"><img src="screenshots/bleach-lock.jpg" alt="Lock screen of the Bleach theme"></td>
+    <td align="center" width="50%"><img src="screenshots/bleach-power.jpg" alt="Power menu of the Bleach theme"></td>
+  </tr>
+</table>
+
+The clock tray gets a second map: Seireitei from above, in characters, lit like your own city is right now. `M` or the buttons switch between it and the world.
+
+<p align="center"><img src="screenshots/bleach-seireitei.jpg" width="80%" alt="Map of Seireitei in the clock tray"></p>
+
+### One Piece, everything at once
+
+The left of the bar is a scroll, the middle a Gear 5 cloud, and the right a wave like on a woodblock print. The battery is a drumstick, keep awake a Den Den Mushi, and pop-ups are wanted posters, with one for you on the lock screen. The clock tray has a map of the Grand Line with the way of the Straw Hats.
+
+<table>
+  <tr>
+    <td align="center" width="50%"><img src="screenshots/one-piece-map.jpg" alt="Map of the Grand Line in the clock tray"></td>
+    <td align="center" width="50%"><img src="screenshots/one-piece-lock.jpg" alt="Lock screen of the One Piece theme"></td>
+  </tr>
+</table>
+
+### Naruto, everything at once
+
+The left of the bar is a summoning scroll, the middle an Akatsuki cloak, and the right the chakra of the Nine-Tails. Workspaces are numbered with hand signs, the battery is a bowl of ramen, Wi-Fi a Rinnegan, and pop-ups are paper bombs. The clock tray has a map of the ninja world, and a scroll with your name hangs on the lock screen.
+
+<table>
+  <tr>
+    <td align="center" width="50%"><img src="screenshots/naruto-map.jpg" alt="Map of the ninja world in the clock tray"></td>
+    <td align="center" width="50%"><img src="screenshots/naruto-lock.jpg" alt="Lock screen of the Naruto theme"></td>
+  </tr>
+</table>
+
+Any theme can do this: put `@define-color skin NAME;` in its file, and the extra styles and pictures in `themes/NAME/`.
 
 ### Camouflage, the adaptive theme
 
@@ -101,7 +148,7 @@ There are also trays for Wi-Fi, Bluetooth, sound, battery, CPU and memory, and t
 
 - **Arch Linux**, up to date, with a normal user that can use `sudo`
 - **Hyprland 0.57 or newer**: the config is written in Lua, which old versions can't read
-- About **3 GB** of free space for the packages on a bare system, and 900 MB more for all the wallpapers
+- About **3 GB** of free space for the packages on a bare system, and 1.3 GB more for all the wallpapers
 
 The installer gets the packages for you. The lists are in [`packages/`](packages):
 
@@ -224,3 +271,6 @@ The wallpaper, theme and display trays work with the arrow keys, `Enter` and `Es
 - Colour schemes: [Catppuccin](https://github.com/catppuccin/catppuccin), and [kanagawa.nvim](https://github.com/rebelot/kanagawa.nvim) for the Kanagawa theme. The VSCodium theme is based on Catppuccin's (MIT, see its `LICENSE.txt`).
 - The weather comes from [Open-Meteo](https://open-meteo.com), for the city of your time zone.
 - The daylight map uses [Natural Earth](https://www.naturalearthdata.com) data.
+- The kanji of the Bleach theme are from [Reggae One](https://github.com/fontworks-fonts/Reggae) (SIL Open Font License). Bleach is by Tite Kubo; this is an unofficial fan theme with its own drawings.
+- The letters of the One Piece theme are from [Rye](https://github.com/googlefonts/rye) (SIL Open Font License). One Piece is by Eiichiro Oda; this is an unofficial fan theme with its own drawings.
+- The letters of the Naruto theme are from [Yuji Boku](https://github.com/Kinutafontfactory/Yuji) (SIL Open Font License). Naruto is by Masashi Kishimoto; this is an unofficial fan theme with its own drawings.

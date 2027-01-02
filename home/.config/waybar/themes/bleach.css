@@ -1,0 +1,18 @@
+@define-color background rgba(11, 11, 14, 0.88);
+@define-color second-background rgba(42, 32, 38, 0.92);
+@define-color text #F1EEE6;
+@define-color borders #9A95A0;
+@define-color focused #F0394B;
+@define-color frame #D3172E;
+@define-color focused2 #6CC7FF;
+@define-color color1 #A5DDFF;
+@define-color color2 #A5DDFF;
+@define-color color3 #A5DDFF;
+@define-color urgent #FF8A3C;
+/* App launcher */
+@define-color launcher-text #F1EEE6;
+@define-color launcher-highlight #6B1220;
+@define-color launcher-background #08080A;
+/* The folder bleach holds its pictures and extra styles */
+@define-color skin bleach;
+@define-color note Thousand-Year Blood War;

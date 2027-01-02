@@ -11,6 +11,26 @@
       "theme": "sakura"
     },
     {
+      "name": "Bleach",
+      "path": "__HOME__/.config/backgrounds/Bleach",
+      "theme": "bleach"
+    },
+    {
+      "name": "One Piece",
+      "path": "__HOME__/.config/backgrounds/OnePiece",
+      "theme": "one-piece"
+    },
+    {
+      "name": "Naruto",
+      "path": "__HOME__/.config/backgrounds/Naruto",
+      "theme": "naruto"
+    },
+    {
+      "name": "Cosmic",
+      "path": "__HOME__/.config/backgrounds/Cosmic",
+      "theme": "cosmic"
+    },
+    {
       "name": "Cyberpunk",
       "path": "__HOME__/.config/backgrounds/Cyberpunk",
       "theme": "cyberpunk"

@@ -1,0 +1,64 @@
+* { font-family: "Pirate Icons", "Iosevka Nerd Font"; }
+
+/* A scroll, a cloud and a wave instead of boxes: the two ends are the border, and the middle
+   is stretched behind the modules. */
+.modules-left, .modules-center, .modules-right {
+  background-color: transparent;
+  background-repeat: no-repeat;
+  background-size: 101% 100%;  /* a little more, to hide the joints */
+  background-position: 50% 50%;
+  background-origin: padding-box;
+  background-clip: padding-box;
+  padding: 0;
+  border-style: solid;
+  border-color: transparent;
+  border-width: 0 25px;
+  border-image-slice: 0 78 0 78;
+  border-image-repeat: stretch;
+}
+.modules-left { margin: 3px 0 3px 4px; border-image-source: url("SKIN/bar-left.svg"); background-image: url("SKIN/bar-left-middle.svg"); }
+.modules-center { margin: 3px 0; border-image-source: url("SKIN/bar-center.svg"); background-image: url("SKIN/bar-center-middle.svg"); }
+.modules-right { margin: 3px 4px 3px 0; border-image-source: url("SKIN/bar-right.svg"); background-image: url("SKIN/bar-right-middle.svg"); }
+
+window#waybar.left .modules-left, window#waybar.right .modules-left,
+window#waybar.left .modules-center, window#waybar.right .modules-center,
+window#waybar.left .modules-right, window#waybar.right .modules-right {
+  padding: 0;
+  background-size: 100% 101%;
+  border-width: 25px 0;
+  border-image-slice: 78 0 78 0;
+}
+window#waybar.left .modules-left, window#waybar.right .modules-left { margin: 4px 2px 0 2px; border-image-source: url("SKIN/bar-left-upright.svg"); background-image: url("SKIN/bar-left-upright-middle.svg"); }
+window#waybar.left .modules-center, window#waybar.right .modules-center { margin: 0 2px; border-image-source: url("SKIN/bar-center-upright.svg"); background-image: url("SKIN/bar-center-upright-middle.svg"); }
+window#waybar.left .modules-right, window#waybar.right .modules-right { margin: 0 2px 4px 2px; border-image-source: url("SKIN/bar-right-upright.svg"); background-image: url("SKIN/bar-right-upright-middle.svg"); }
+
+/* The cloud's edge is repeated instead, so that its puffs stay round. */
+.modules-center { background-size: 14px 100%; background-repeat: round no-repeat; }
+window#waybar.left .modules-center, window#waybar.right .modules-center { background-size: 100% 14px; background-repeat: no-repeat round; }
+
+#workspaces button label, #custom-openbracket, #custom-closebracket { font-family: "Pirate Letters", "Pirate Icons", "Iosevka Nerd Font"; }
+#custom-openbracket, #custom-closebracket, #custom-split { color: @frame; }
+
+/* Brown ink on the parchment */
+.modules-left, .modules-left * { color: #3A2212; }
+.modules-left #custom-openbracket, .modules-left #custom-closebracket, .modules-left #custom-split { color: #8A4B1A; }
+.modules-left #custom-arch:hover, .modules-left #custom-eye:hover, .modules-left #custom-webcam:hover, .modules-left #custom-capture:hover, .modules-left #custom-tailscale:hover, .modules-left #custom-wallpaper:hover { color: #B3201A; }
+.modules-left #custom-capture.recording, .modules-left #custom-tailscale.attention { color: #C2180F; }
+.modules-left #custom-tailscale.exit { color: #1F5FA8; }
+.modules-left #workspaces button {
+  color: #3A2212;
+  background-image: linear-gradient(#B3201A, #B3201A), linear-gradient(rgba(179, 32, 26, 0.2), rgba(179, 32, 26, 0.2));
+}
+.modules-left #workspaces.swiping button { background-image: none; }
+.modules-left #workspaces button:hover { background-color: rgba(90, 52, 18, 0.16); }
+.modules-left #workspaces button.active, .modules-left #workspaces.swiping button.landing { color: #B3201A; }
+.modules-left #workspaces button.urgent { background-color: @urgent; }
+@keyframes passed-right { from { color: #B3201A; } to { color: #3A2212; } }
+@keyframes passed-left { from { color: #B3201A; } to { color: #3A2212; } }
+/* What swipe/swipe.c draws with while three fingers are on the touchpad */
+@define-color swipe-fill rgba(179, 32, 26, 0.2);
+@define-color swipe-line #B3201A;
+
+/* Purple on the cloud */
+.modules-center, .modules-center * { color: #4A2A86; }
+.modules-center #custom-openbracket, .modules-center #custom-closebracket { color: #8A5AD6; }

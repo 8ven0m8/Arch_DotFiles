@@ -1,0 +1,187 @@
+{
+ "name": "Ninja World",
+ "title": "<span weight=\"normal\">忍界</span>  The Ninja World",
+ "font": "Ninja Letters",
+ "colors": {
+  "s": "#4F86B8",
+  "f": "#7CC26A",
+  "d": "#E8C27A",
+  "e": "#C08A62",
+  "q": "#B9B2E6",
+  "w": "#6FC6D8",
+  "n": "#B7B07E",
+  "m": "#DCE8EE",
+  "r": "#8CC8FF",
+  "z": "#FFE14D",
+  "t": "#FFFFFF",
+  "x": "urgent"
+ },
+ "lamps": "t",
+ "lamp": "focused2",
+ "places": [
+  {
+   "at": [
+    0.422,
+    0.674
+   ],
+   "name": "Konohagakure",
+   "color": "focused2"
+  },
+  {
+   "at": [
+    0.203,
+    0.89
+   ],
+   "name": "Sunagakure",
+   "color": "focused2"
+  },
+  {
+   "at": [
+    0.833,
+    0.786
+   ],
+   "name": "Kirigakure",
+   "color": "focused2"
+  },
+  {
+   "at": [
+    0.709,
+    0.343
+   ],
+   "name": "Kumogakure",
+   "color": "focused2"
+  },
+  {
+   "at": [
+    0.262,
+    0.363
+   ],
+   "name": "Iwagakure",
+   "color": "focused2"
+  },
+  {
+   "at": [
+    0.274,
+    0.657
+   ],
+   "name": "Ame"
+  },
+  {
+   "at": [
+    0.256,
+    0.544
+   ],
+   "name": "Kusa"
+  },
+  {
+   "at": [
+    0.357,
+    0.439
+   ],
+   "name": "Taki"
+  },
+  {
+   "at": [
+    0.461,
+    0.401
+   ],
+   "name": "Oto"
+  },
+  {
+   "at": [
+    0.532,
+    0.448
+   ],
+   "name": "Yu"
+  },
+  {
+   "at": [
+    0.553,
+    0.365
+   ],
+   "name": "Shimo"
+  },
+  {
+   "at": [
+    0.191,
+    0.613
+   ],
+   "name": "Ishi"
+  },
+  {
+   "at": [
+    0.632,
+    0.769
+   ],
+   "name": "Uzushio"
+  },
+  {
+   "at": [
+    0.347,
+    0.853
+   ],
+   "name": "Tani"
+  },
+  {
+   "at": [
+    0.454,
+    0.524
+   ],
+   "name": "Valley of the End",
+   "color": "urgent"
+  },
+  {
+   "at": [
+    0.33,
+    0.734
+   ],
+   "name": "Akatsuki",
+   "color": "urgent"
+  },
+  {
+   "at": [
+    0.518,
+    0.688
+   ],
+   "kanji": "火",
+   "name": "Land of Fire",
+   "color": "focused"
+  },
+  {
+   "at": [
+    0.1,
+    0.737
+   ],
+   "kanji": "風",
+   "name": "Land of Wind",
+   "color": "focused"
+  },
+  {
+   "at": [
+    0.133,
+    0.212
+   ],
+   "kanji": "土",
+   "name": "Land of Earth",
+   "color": "focused"
+  },
+  {
+   "at": [
+    0.767,
+    0.17
+   ],
+   "kanji": "雷",
+   "name": "Land of Lightning",
+   "color": "focused"
+  },
+  {
+   "at": [
+    0.9,
+    0.527
+   ],
+   "kanji": "水",
+   "name": "Land of Water",
+   "color": "focused"
+  }
+ ]
+}

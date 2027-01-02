@@ -385,6 +385,8 @@ hl.bind(mainMod .. " + " .. "C", hl.dsp.window.close(), { description = "Windows
 -- bind = $mainMod, M, exec, command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch exit
 
 hl.bind(mainMod .. " + " .. "M", hl.dsp.exec_cmd("wlogout"), { description = "System|Power menu" })
+-- The laptop's power button. Holding it for about 10 seconds still cuts the power.
+hl.bind("XF86PowerOff", hl.dsp.exec_cmd("pidof wlogout || wlogout"), { description = "System|Power menu" })
 
 hl.bind(mainMod .. " + " .. "E", hl.dsp.exec_cmd("thunar"), { description = "Apps|Files" })
 
@@ -612,8 +614,13 @@ hl.window_rule({
     center = true,
 })
 
+-- What the theme adds, if anything (waybar/scripts/themes.py)
+pcall(dofile, os.getenv("HOME") .. "/.config/waybar/skin/hyprland.lua")
+
 -- Autostart
 hl.on("hyprland.start", function()
+    -- Stops the system from turning off at a press of the power button, until Hyprland ends
+    hl.exec_cmd([[systemd-inhibit --what=handle-power-key --who=Hyprland --why="The power button opens the power menu" tail -s 5 -f /dev/null --pid=$(head -n 1 $XDG_RUNTIME_DIR/hypr/$HYPRLAND_INSTANCE_SIGNATURE/hyprland.lock)]])
     -- Push Hyprland's env into systemd. (No gateway restart: restarting it mid-startup cost
     -- ~90s per boot. The hyprctl wrapper in ~/.bashrc finds the Hyprland socket lazily.)
     hl.exec_cmd("dbus-update-activation-environment --all")

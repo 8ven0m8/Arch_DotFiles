@@ -12,6 +12,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 LOGO = "/usr/share/pixmaps/archlinux-logo.svg"
+OWN_LOGO = ""  # a theme can bring its own, which keeps its shape
 FRAMES = 48  # must match frame.sh
 COLS, ROWS = 92, 37
 BACKGROUND = "#2C2A24"  # same as hyprlock.conf
@@ -19,12 +20,20 @@ RAMP = ":+osyhdmNM"
 # Dim brown through the bar's orange to cream, one colour per brightness step.
 SHADES = ["#5E5445", "#6E5F4A", "#80674B", "#956F4D", "#AC7A50", "#C48654", "#D08B57", "#D9A578",
           "#DDBF9E", "#DDD5C4"]
-if len(sys.argv) == len(SHADES) + 2:  # themes.py passes the theme's colours
-    *SHADES, BACKGROUND = sys.argv[1:]
+if len(sys.argv) >= len(SHADES) + 2:  # themes.py passes the theme's colours, and maybe a logo
+    *SHADES, BACKGROUND = sys.argv[1:len(SHADES) + 2]
+    OWN_LOGO = "".join(sys.argv[len(SHADES) + 1 + 1:])
 
 
 def logo_mask():
     """The character cells (x, y) that the logo covers."""
+    if OWN_LOGO:
+        raw = subprocess.run(  # a character is about twice as high as it is wide
+            ["magick", "-background", "none", "-density", "300", OWN_LOGO, "-alpha", "extract", "-trim", "+repage",
+             "-resize", "205%x100%", "-resize", f"{COLS}x{ROWS}", "-gravity", "center", "-background", "black",
+             "-extent", f"{COLS}x{ROWS}", "-depth", "8", "gray:-"], capture_output=True, check=True).stdout
+        assert len(raw) == COLS * ROWS, "unexpected logo size"
+        return {(x, y) for y in range(ROWS) for x in range(COLS) if raw[y * COLS + x] > 120}
     raw = subprocess.run(
         ["magick", "-background", "none", "-density", "600", LOGO, "-alpha", "extract", "-trim",
          "+repage", "-resize", f"{COLS}x{ROWS}!", "-depth", "8", "gray:-"],
